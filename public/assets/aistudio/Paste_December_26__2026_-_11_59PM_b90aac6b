@@ -1,0 +1,681 @@
+diff --git a/index.html b/index.html
+index 5f0f256..06ad0db 100644
+--- a/index.html
++++ b/index.html
+@@ -16,7 +16,7 @@
+       rel="stylesheet"
+     />
+   </head>
+-  <body class="bg-[#11131B] text-[#E1E2ED] antialiased selection:bg-[#2563EB]/40 selection:text-white">
++  <body class="bg-[#071A16] text-[#ECF3EE] antialiased selection:bg-[#2563EB]/40 selection:text-white">
+     <div id="root"></div>
+     <script type="module" src="/src/main.tsx"></script>
+   </body>
+diff --git a/src/App.tsx b/src/App.tsx
+index 5166b2b..f237ce9 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -1,9 +1,10 @@
+-import { useState } from 'react';
++import { useEffect, useState } from 'react';
+ import { Cpu } from 'lucide-react';
+ import {
+   type Language,
+   type ModuleId,
+   type VideoTabId,
++  MODULE_MAP,
+ } from './data/circuitData';
+ import { CircuitSchematic } from './components/CircuitSchematic';
+ import { VideoWalkthrough } from './components/VideoWalkthrough';
+@@ -15,18 +16,46 @@ const LANGUAGES: { id: Language; label: string }[] = [
+   { id: 'or', label: 'ଓଡ଼ିଆ' },
+ ];
+ 
++const DATA_ROUTE: ModuleId[] = ['cpu', 'optical', 'tower', 'sat'];
++const SUPPORT: ModuleId[] = ['vrm', 'bmc'];
++const TOUR: ModuleId[] = [...DATA_ROUTE, ...SUPPORT];
++const fromHash = (): ModuleId => TOUR.find((id) => `#${id}` === window.location.hash) ?? 'cpu';
++
+ export default function App() {
+   const [language, setLanguage] = useState<Language>('en');
+-  const [selectedModule, setSelectedModule] = useState<ModuleId>('optical');
++  const [selectedModule, setSelectedModule] = useState<ModuleId>(fromHash);
++  const [panel, setPanel] = useState<'explain' | 'video'>('explain');
++  const step = TOUR.indexOf(selectedModule);
++  const go = (d: number) => setSelectedModule(TOUR[(step + d + TOUR.length) % TOUR.length]);
++
++  useEffect(() => {
++    window.history.replaceState(null, '', `#${selectedModule}`);
++  }, [selectedModule]);
++
++  useEffect(() => {
++    const onHash = () => setSelectedModule(fromHash());
++    const onKey = (e: KeyboardEvent) => {
++      if ((e.target as HTMLElement).closest('input, textarea, select, video')) return;
++      if (e.altKey || e.ctrlKey || e.metaKey) return;
++      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
++      if (d) setSelectedModule((cur) => TOUR[(TOUR.indexOf(cur) + d + TOUR.length) % TOUR.length]);
++    };
++    window.addEventListener('hashchange', onHash);
++    window.addEventListener('keydown', onKey);
++    return () => {
++      window.removeEventListener('hashchange', onHash);
++      window.removeEventListener('keydown', onKey);
++    };
++  }, []);
+   const [videoTab, setVideoTab] = useState<VideoTabId>('rack');
+ 
+   return (
+-    <div className="min-h-screen bg-[#11131B] text-[#E1E2ED] flex flex-col">
++    <div className="min-h-screen bg-[#071A16] text-[#ECF3EE] flex flex-col">
+       <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-4 sm:py-5 flex flex-col gap-5 flex-1">
+         {/* Clean Minimal Header */}
+-        <header className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#2E3240]">
++        <header className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#1E4A3D]">
+           <div className="flex items-center gap-2.5 min-w-0">
+-            <Cpu className="w-5 h-5 text-[#B4C5FF] shrink-0" aria-hidden="true" />
++            <Cpu className="w-5 h-5 text-[#E8C477] shrink-0" aria-hidden="true" />
+             <h1 className="font-headline text-lg sm:text-xl font-semibold text-white tracking-tight truncate">
+               Data Center Rack-to-Edge Walkthrough
+             </h1>
+@@ -35,7 +64,7 @@ export default function App() {
+           <div
+             role="group"
+             aria-label="Select essay language"
+-            className="flex items-center p-1 rounded-lg bg-[#191B23] border border-[#2E3240] shrink-0"
++            className="flex items-center p-1 rounded-lg bg-[#0E2E26] border border-[#1E4A3D] shrink-0"
+           >
+             {LANGUAGES.map((l) => {
+               const active = language === l.id;
+@@ -47,8 +76,8 @@ export default function App() {
+                   onClick={() => setLanguage(l.id)}
+                   className={`px-3 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                     active
+-                      ? 'bg-[#B4C5FF] text-[#002A78] font-semibold'
+-                      : 'text-[#9BA0B3] hover:text-white'
++                      ? 'bg-[#E8C477] text-[#221704] font-semibold'
++                      : 'text-[#A3BFB4] hover:text-white'
+                   }`}
+                 >
+                   {l.label}
+@@ -58,28 +87,77 @@ export default function App() {
+           </div>
+         </header>
+ 
++        <nav aria-label="Modules" className="flex flex-wrap items-center gap-x-6 gap-y-3">
++          {[
++            { title: 'Data route', ids: DATA_ROUTE, ordered: true },
++            { title: 'Keeps it running', ids: SUPPORT, ordered: false },
++          ].map((group) => (
++            <div key={group.title} className="flex flex-wrap items-center gap-2">
++              <span className="text-sm text-[#A3BFB4] mr-1">{group.title}</span>
++              {group.ids.map((id, i) => (
++                <span key={id} className="flex items-center gap-2">
++                  {group.ordered && i > 0 && <span aria-hidden="true" className="w-4 h-px bg-[#E8C477]" />}
++                  <button
++                    type="button"
++                    aria-pressed={selectedModule === id}
++                    onClick={() => setSelectedModule(id)}
++                    className={`min-h-10 px-3 rounded-full border text-sm font-medium focus-visible:outline-2 focus-visible:outline-[#E8C477] ${
++                      selectedModule === id
++                        ? 'bg-[#E8C477] border-[#E8C477] text-[#221704]'
++                        : 'border-[#3B6F5F] hover:border-[#E8C477]'
++                    }`}
++                  >
++                    {MODULE_MAP[id].shortName}
++                  </button>
++                </span>
++              ))}
++            </div>
++          ))}
++        </nav>
++
+         {/* Minimal 2-Panel Workspace: Circuit Left (~56%), Video & Essay Right (~44%) */}
+-        <main className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch flex-1">
+-          <div className="lg:col-span-7 flex flex-col">
++        <main className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start flex-1">
++          <div className="lg:col-span-7 flex flex-col min-w-0 lg:sticky lg:top-4">
+             <CircuitSchematic
+               selectedModule={selectedModule}
+               onSelectModule={setSelectedModule}
+             />
+           </div>
+ 
+-          <aside className="lg:col-span-5 flex flex-col gap-5">
++          <aside className="lg:col-span-5 flex flex-col gap-5 min-w-0">
++            <div role="group" aria-label="Side panel" className="grid grid-cols-2 gap-1 p-1 rounded-lg border border-[#1E4A3D] bg-[#0E2E26]">
++              {(['explain', 'video'] as const).map((p) => (
++                <button key={p} type="button" aria-pressed={panel === p} onClick={() => setPanel(p)}
++                  className={`min-h-10 rounded-md text-sm font-medium ${panel === p ? 'bg-[#E8C477] text-[#221704]' : 'text-[#A3BFB4]'}`}>
++                  {p === 'explain' ? 'Explanation' : 'Video'}
++                </button>
++              ))}
++            </div>
++            <div className={panel === 'explain' ? '' : 'hidden'}>
++            <EngineeringEssayCard
++              selectedModule={selectedModule}
++              language={language}
++            />
++            </div>
++            <div className={panel === 'video' ? '' : 'hidden'}>
+             <VideoWalkthrough
+               activeTab={videoTab}
+               seekRequest={null}
+               onTabChange={setVideoTab}
+               onSelectModule={setSelectedModule}
+             />
+-            <EngineeringEssayCard
+-              selectedModule={selectedModule}
+-              language={language}
+-            />
++            </div>
+           </aside>
+         </main>
++
++        <div className="sticky bottom-0 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 border-t border-[#1E4A3D] bg-[#071A16]" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
++          <button type="button" onClick={() => go(-1)} className="min-h-11 px-4 rounded-lg border border-[#3B6F5F] text-sm font-medium">Back</button>
++          <p className="text-sm text-center" aria-live="polite">
++            <span className="font-semibold">{MODULE_MAP[selectedModule].shortName}</span>
++            <span className="block text-[#A3BFB4]">Stop {step + 1} of {TOUR.length}</span>
++          </p>
++          <button type="button" onClick={() => go(1)} className="min-h-11 px-4 rounded-lg bg-[#E8C477] text-[#221704] text-sm font-semibold">Next</button>
++        </div>
+       </div>
+     </div>
+   );
+diff --git a/src/components/CircuitSchematic.tsx b/src/components/CircuitSchematic.tsx
+index ae9e4b3..ee33153 100644
+--- a/src/components/CircuitSchematic.tsx
++++ b/src/components/CircuitSchematic.tsx
+@@ -32,39 +32,39 @@ export function CircuitSchematic({
+     allowedTraces.includes(trace);
+ 
+   const getTraceOpacity = (trace: TraceDomain): number =>
+-    isTraceActive(trace) ? 1 : 0.2;
++    isTraceActive(trace) ? 1 : 0.28;
+ 
+   const getTraceFlowClass = (trace: TraceDomain): string =>
+     isTraceActive(trace) ? 'trace-flow' : '';
+ 
+   const getChipOpacity = (id: ModuleId): number =>
+-    selectedModule === id ? 1 : 0.58;
++    selectedModule === id ? 1 : 0.8;
+ 
+   return (
+     <section
+       aria-label="Interactive Semiconductor and Telecom Circuit Diagram"
+-      className="h-full rounded-xl bg-[#0C0E16] border border-[#2E3240] flex flex-col overflow-hidden"
++      className="h-full rounded-xl bg-[#0A251E] border border-[#1E4A3D] flex flex-col overflow-hidden"
+     >
+       {/* Minimal Header */}
+-      <div className="px-5 py-4 border-b border-[#2E3240] bg-[#191B23] flex flex-wrap items-center justify-between gap-2">
++      <div className="px-5 py-4 border-b border-[#1E4A3D] bg-[#0E2E26] flex flex-wrap items-center justify-between gap-2">
+         <div>
+           <h2 className="font-headline text-base font-semibold text-white tracking-tight">
+             System PCB Schematic
+           </h2>
+-          <p className="text-xs text-[#9BA0B3] mt-0.5">
++          <p className="text-xs text-[#A3BFB4] mt-0.5">
+             Click any chip or trace to inspect its circuit path
+           </p>
+         </div>
+-        <span className="font-mono text-xs text-[#B4C5FF] tabular-nums">
++        <span className="font-mono text-xs text-[#E8C477] tabular-nums">
+           {activeMod.designator} · {activeMod.shortName}
+         </span>
+       </div>
+ 
+       {/* Spacious Interactive SVG Canvas */}
+-      <div className="relative flex-1 pcb-grid p-4 sm:p-6 flex items-center justify-center min-h-[420px]">
++      <div className="relative flex-1 pcb-grid p-4 sm:p-6 overflow-x-auto">
+         <svg
+           viewBox="0 0 860 520"
+-          className="w-full h-auto max-w-[860px] select-none"
++          className="w-full min-w-[640px] h-auto max-w-[860px] mx-auto select-none"
+           role="img"
+           aria-label="Interactive circuit board schematic connecting VRM Power ICs, Host CPU/GPU, BMC Controller, Optical Transceiver DSP, 5G Baseband ASIC, and Satellite RF Amplifier"
+         >
+@@ -76,14 +76,14 @@ export function CircuitSchematic({
+             height="488"
+             rx="12"
+             fill="none"
+-            stroke="#2E3240"
++            stroke="#1E4A3D"
+             strokeWidth="1.25"
+             strokeDasharray="5 5"
+           />
+           <text
+             x="32"
+             y="38"
+-            fill="#6E7489"
++            fill="#86A89B"
+             fontFamily="Source Code Pro, monospace"
+             fontSize="11"
+             fontWeight="500"
+@@ -98,14 +98,14 @@ export function CircuitSchematic({
+             height="488"
+             rx="12"
+             fill="none"
+-            stroke="#2E3240"
++            stroke="#1E4A3D"
+             strokeWidth="1.25"
+             strokeDasharray="5 5"
+           />
+           <text
+             x="574"
+             y="38"
+-            fill="#6E7489"
++            fill="#86A89B"
+             fontFamily="Source Code Pro, monospace"
+             fontSize="11"
+             fontWeight="500"
+@@ -114,9 +114,9 @@ export function CircuitSchematic({
+           </text>
+ 
+           {/* Mounting Holes */}
+-          <circle cx="30" cy="490" r="3.5" fill="none" stroke="#434655" strokeWidth="1.2" />
+-          <circle cx="526" cy="490" r="3.5" fill="none" stroke="#434655" strokeWidth="1.2" />
+-          <circle cx="830" cy="490" r="3.5" fill="none" stroke="#434655" strokeWidth="1.2" />
++          <circle cx="30" cy="490" r="3.5" fill="none" stroke="#3B6F5F" strokeWidth="1.2" />
++          <circle cx="526" cy="490" r="3.5" fill="none" stroke="#3B6F5F" strokeWidth="1.2" />
++          <circle cx="830" cy="490" r="3.5" fill="none" stroke="#3B6F5F" strokeWidth="1.2" />
+ 
+           {/* 1. RED: VRM Power (48V DC Rail) */}
+           <g
+@@ -313,7 +313,7 @@ export function CircuitSchematic({
+       </div>
+ 
+       {/* Quiet Single-Row Color Legend */}
+-      <div className="px-5 py-3 border-t border-[#2E3240] bg-[#191B23] flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
++      <div className="px-5 py-3 border-t border-[#1E4A3D] bg-[#0E2E26] flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+         {TRACE_DOMAINS.map((domain) => {
+           const active = isTraceActive(domain.id);
+           return (
+@@ -322,7 +322,7 @@ export function CircuitSchematic({
+               type="button"
+               onClick={() => onSelectModule(TRACE_TO_PRIMARY_MODULE[domain.id])}
+               className={`inline-flex items-center gap-2 text-xs transition-opacity whitespace-nowrap ${
+-                active ? 'text-[#E1E2ED] opacity-100' : 'text-[#9BA0B3] opacity-55 hover:opacity-90'
++                active ? 'text-[#ECF3EE] opacity-100' : 'text-[#A3BFB4] opacity-55 hover:opacity-90'
+               }`}
+             >
+               <span
+@@ -369,7 +369,7 @@ function ChipBlock({
+   onSelect,
+ }: ChipBlockProps) {
+   const mod = MODULE_MAP[moduleId];
+-  const strokeColor = selected ? mod.primaryColor : '#434655';
++  const strokeColor = selected ? mod.primaryColor : '#3B6F5F';
+ 
+   return (
+     <g
+@@ -406,7 +406,7 @@ function ChipBlock({
+         width={w}
+         height={h}
+         rx="10"
+-        fill={selected ? '#232735' : '#181B25'}
++        fill={selected ? '#143D32' : '#06130F'}
+         stroke={strokeColor}
+         strokeWidth={selected ? 2.4 : 1.4}
+       />
+@@ -414,7 +414,7 @@ function ChipBlock({
+       <text
+         x={x + 12}
+         y={y + 22}
+-        fill={selected ? mod.primaryColor : '#B4C5FF'}
++        fill={selected ? mod.primaryColor : '#E8C477'}
+         fontFamily="Source Code Pro, monospace"
+         fontSize="11"
+         fontWeight="600"
+@@ -448,7 +448,7 @@ function ChipBlock({
+           <text
+             x={x + 12}
+             y={y + h - 14}
+-            fill="#9BA0B3"
++            fill="#A3BFB4"
+             fontFamily="Source Code Pro, monospace"
+             fontSize="10.2"
+           >
+@@ -470,7 +470,7 @@ function ChipBlock({
+           <text
+             x={x + 12}
+             y={y + h - 18}
+-            fill="#9BA0B3"
++            fill="#A3BFB4"
+             fontFamily="Source Code Pro, monospace"
+             fontSize="10.5"
+           >
+diff --git a/src/components/EngineeringEssayCard.tsx b/src/components/EngineeringEssayCard.tsx
+index a636786..325a840 100644
+--- a/src/components/EngineeringEssayCard.tsx
++++ b/src/components/EngineeringEssayCard.tsx
+@@ -19,21 +19,21 @@ export function EngineeringEssayCard({
+   const content = mod.essay[language];
+ 
+   return (
+-    <article className="flex-1 rounded-xl bg-[#191B23] border border-[#2E3240] flex flex-col overflow-hidden">
++    <article className="flex-1 rounded-xl bg-[#0E2E26] border border-[#1E4A3D] flex flex-col overflow-hidden">
+       {/* Minimal Header */}
+-      <header className="px-5 py-3.5 border-b border-[#2E3240] flex items-center justify-between gap-3">
++      <header className="px-5 py-3.5 border-b border-[#1E4A3D] flex items-center justify-between gap-3">
+         <div className="min-w-0">
+           <h2 className="font-headline text-sm font-semibold text-white tracking-tight truncate">
+             {copy.essayHeading}
+           </h2>
+         </div>
+-        <div className="flex items-center gap-2 text-xs text-[#9BA0B3] shrink-0">
++        <div className="flex items-center gap-2 text-xs text-[#A3BFB4] shrink-0">
+           <span
+             className="w-2 h-2 rounded-full shrink-0"
+             style={{ backgroundColor: mod.primaryColor }}
+             aria-hidden="true"
+           />
+-          <span className="font-mono text-[#E1E2ED]">{mod.designator}</span>
++          <span className="font-mono text-[#ECF3EE]">{mod.designator}</span>
+           <span aria-hidden="true">·</span>
+           <span>{content.badge}</span>
+         </div>
+@@ -55,9 +55,9 @@ export function EngineeringEssayCard({
+             {content.points.map(([heading, body]) => (
+               <div
+                 key={heading}
+-                className="p-3 rounded-lg bg-[#11131B] border border-[#2E3240] flex flex-col gap-1"
++                className="p-3 rounded-lg bg-[#071A16] border border-[#1E4A3D] flex flex-col gap-1"
+               >
+-                <dt className="text-xs font-semibold text-[#E1E2ED]">{heading}</dt>
++                <dt className="text-xs font-semibold text-[#ECF3EE]">{heading}</dt>
+                 <dd className="text-xs text-[#B5BAC9] leading-relaxed">{body}</dd>
+               </div>
+             ))}
+@@ -65,22 +65,22 @@ export function EngineeringEssayCard({
+         </div>
+ 
+         {/* Clean 3-Metric Strip */}
+-        <div className="grid grid-cols-3 gap-2.5 pt-3 border-t border-[#2E3240]">
++        <div className="grid grid-cols-3 gap-2.5 pt-3 border-t border-[#1E4A3D]">
+           <div className="min-w-0">
+-            <p className="text-[11px] text-[#9BA0B3] truncate">{copy.mediumLabel}</p>
+-            <p className="font-mono text-xs font-medium text-[#E1E2ED] mt-0.5 truncate tabular-nums">
++            <p className="text-[11px] text-[#A3BFB4] truncate">{copy.mediumLabel}</p>
++            <p className="font-mono text-xs font-medium text-[#ECF3EE] mt-0.5 truncate tabular-nums">
+               {mod.medium}
+             </p>
+           </div>
+           <div className="min-w-0">
+-            <p className="text-[11px] text-[#9BA0B3] truncate">{copy.bandwidthLabel}</p>
+-            <p className="font-mono text-xs font-medium text-[#B4C5FF] mt-0.5 truncate tabular-nums">
++            <p className="text-[11px] text-[#A3BFB4] truncate">{copy.bandwidthLabel}</p>
++            <p className="font-mono text-xs font-medium text-[#E8C477] mt-0.5 truncate tabular-nums">
+               {mod.bandwidth}
+             </p>
+           </div>
+           <div className="min-w-0">
+-            <p className="text-[11px] text-[#9BA0B3] truncate">{copy.latencyLabel}</p>
+-            <p className="font-mono text-xs font-medium text-[#E1E2ED] mt-0.5 truncate tabular-nums">
++            <p className="text-[11px] text-[#A3BFB4] truncate">{copy.latencyLabel}</p>
++            <p className="font-mono text-xs font-medium text-[#ECF3EE] mt-0.5 truncate tabular-nums">
+               {mod.latency}
+             </p>
+           </div>
+diff --git a/src/components/VideoWalkthrough.tsx b/src/components/VideoWalkthrough.tsx
+index 1a93070..034d93f 100644
+--- a/src/components/VideoWalkthrough.tsx
++++ b/src/components/VideoWalkthrough.tsx
+@@ -136,13 +136,13 @@ export function VideoWalkthrough({
+   const progressPct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
+ 
+   return (
+-    <article className="rounded-xl bg-[#191B23] border border-[#2E3240] flex flex-col overflow-hidden">
++    <article className="rounded-xl bg-[#0E2E26] border border-[#1E4A3D] flex flex-col overflow-hidden">
+       {/* Tabs Header */}
+-      <div className="p-3.5 border-b border-[#2E3240] flex items-center justify-between gap-2">
++      <div className="p-3.5 border-b border-[#1E4A3D] flex items-center justify-between gap-2">
+         <div
+           role="tablist"
+           aria-label="Video walkthrough feeds"
+-          className="grid grid-cols-2 p-1 rounded-lg bg-[#0C0E16] border border-[#2E3240] gap-1 w-full"
++          className="grid grid-cols-2 p-1 rounded-lg bg-[#0A251E] border border-[#1E4A3D] gap-1 w-full"
+         >
+           {VIDEO_FEEDS.map((tab) => {
+             const selected = tab.id === activeTab;
+@@ -155,8 +155,8 @@ export function VideoWalkthrough({
+                 onClick={() => onTabChange(tab.id)}
+                 className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 truncate ${
+                   selected
+-                    ? 'bg-[#282A32] text-[#B4C5FF]'
+-                    : 'text-[#9BA0B3] hover:text-[#E1E2ED]'
++                    ? 'bg-[#17443A] text-[#E8C477]'
++                    : 'text-[#A3BFB4] hover:text-[#ECF3EE]'
+                 }`}
+               >
+                 {tab.tabLabel}
+@@ -167,7 +167,7 @@ export function VideoWalkthrough({
+       </div>
+ 
+       {/* Video Viewport */}
+-      <div className="relative aspect-video bg-[#0C0E16] overflow-hidden group">
++      <div className="relative aspect-video bg-[#0A251E] overflow-hidden group">
+         {!hasError ? (
+           <video
+             key={videoSrc}
+@@ -190,12 +190,12 @@ export function VideoWalkthrough({
+             className="w-full h-full object-cover cursor-pointer"
+           />
+         ) : (
+-          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center gap-3 bg-gradient-to-b from-[#151926] to-[#0C0E16]">
+-            <Film className="w-8 h-8 text-[#9BA0B3]" aria-hidden="true" />
++          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center gap-3 bg-gradient-to-b from-[#151926] to-[#0A251E]">
++            <Film className="w-8 h-8 text-[#A3BFB4]" aria-hidden="true" />
+             <div className="flex flex-col gap-1">
+-              <p className="text-sm font-medium text-[#E1E2ED]">Video Preview Unavailable</p>
+-              <p className="text-xs text-[#9BA0B3] max-w-xs">
+-                Place <span className="font-mono text-[#B4C5FF]">rack_to_tower.mp4</span> locally or load any MP4 clip below.
++              <p className="text-sm font-medium text-[#ECF3EE]">Video Preview Unavailable</p>
++              <p className="text-xs text-[#A3BFB4] max-w-xs">
++                Place <span className="font-mono text-[#E8C477]">rack_to_tower.mp4</span> locally or load any MP4 clip below.
+               </p>
+             </div>
+             <button
+@@ -231,7 +231,7 @@ export function VideoWalkthrough({
+               className="w-full h-1.5 rounded-full bg-white/20 overflow-hidden cursor-pointer"
+             >
+               <div
+-                className="h-full bg-[#B4C5FF] origin-left transition-transform duration-100"
++                className="h-full bg-[#E8C477] origin-left transition-transform duration-100"
+                 style={{ transform: `scaleX(${progressPct / 100})` }}
+               />
+             </div>
+@@ -242,7 +242,7 @@ export function VideoWalkthrough({
+                   type="button"
+                   onClick={togglePlay}
+                   aria-label={isPlaying ? 'Pause video walkthrough' : 'Play video walkthrough'}
+-                  className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-[#B4C5FF] text-[#002A78] hover:bg-white transition-colors shrink-0"
++                  className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-[#E8C477] text-[#221704] hover:bg-white transition-colors shrink-0"
+                 >
+                   {isPlaying ? (
+                     <Pause className="w-4 h-4 fill-current" aria-hidden="true" />
+@@ -271,7 +271,7 @@ export function VideoWalkthrough({
+                   </p>
+                 </div>
+               </div>
+-              <span className="font-mono text-[11px] text-[#B4C5FF] shrink-0 hidden sm:inline">
++              <span className="font-mono text-[11px] text-[#E8C477] shrink-0 hidden sm:inline">
+                 {custom ? 'LOCAL MP4' : feed.specLabel}
+               </span>
+             </div>
+@@ -280,7 +280,7 @@ export function VideoWalkthrough({
+       </div>
+ 
+       {/* Chapters & Local MP4 Upload Bar */}
+-      <div className="p-3.5 border-t border-[#2E3240] bg-[#14161E] flex flex-col gap-2.5">
++      <div className="p-3.5 border-t border-[#1E4A3D] bg-[#14161E] flex flex-col gap-2.5">
+         <div className="flex flex-wrap items-center justify-between gap-2">
+           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Video chapters">
+             {feed.chapters.map((chapter, idx) => (
+@@ -290,8 +290,8 @@ export function VideoWalkthrough({
+                 onClick={() => handleChapterClick(idx, chapter.time, chapter.moduleId)}
+                 className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+                   activeChapterIdx === idx
+-                    ? 'bg-[#282A32] border-[#B4C5FF] text-[#B4C5FF]'
+-                    : 'bg-[#11131B] border-[#2E3240] text-[#9BA0B3] hover:text-[#E1E2ED] hover:border-[#434655]'
++                    ? 'bg-[#17443A] border-[#E8C477] text-[#E8C477]'
++                    : 'bg-[#071A16] border-[#1E4A3D] text-[#A3BFB4] hover:text-[#ECF3EE] hover:border-[#3B6F5F]'
+                 }`}
+               >
+                 <span className="font-mono mr-1 opacity-80">{chapter.timeLabel}</span>
+@@ -310,7 +310,7 @@ export function VideoWalkthrough({
+           <button
+             type="button"
+             onClick={() => fileInputRef.current?.click()}
+-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-[#2563EB]/15 border border-[#3B82F6]/40 text-[#B4C5FF] hover:bg-[#2563EB]/25 transition-colors whitespace-nowrap shrink-0"
++            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-[#2563EB]/15 border border-[#3B82F6]/40 text-[#E8C477] hover:bg-[#2563EB]/25 transition-colors whitespace-nowrap shrink-0"
+           >
+             <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+             <span>Load .mp4</span>
+diff --git a/src/data/circuitData.ts b/src/data/circuitData.ts
+index 8a83d7c..a73f770 100644
+--- a/src/data/circuitData.ts
++++ b/src/data/circuitData.ts
+@@ -110,7 +110,7 @@ export const TRACE_DOMAINS: TraceDomainMeta[] = [
+     id: 'copper',
+     label: 'Copper LAN',
+     shortLabel: 'LAN',
+-    color: '#22C55E',
++    color: '#A3E635',
+     description: 'Short-reach RJ45 / DAC copper links into Top-of-Rack switch & OOB management',
+   },
+   {
+@@ -140,7 +140,7 @@ export const TRACE_COLOR_MAP: Record<TraceDomain, string> = {
+   vrm: '#EF4444',
+   bmc: '#F97316',
+   cpu: '#A855F7',
+-  copper: '#22C55E',
++  copper: '#A3E635',
+   ofc: '#3B82F6',
+   '5g': '#06B6D4',
+   sat: '#F59E0B',
+@@ -996,7 +996,7 @@ export const ROUTING_PATHS: Record<
+     label: 'Primary OFC Path',
+     color: '#3B82F6',
+     hops: [
+-      { step: 'Hop 01', role: 'Ingress', name: 'U1 / U2 Compute', spec: 'PCIe Gen5 ×16 · 64 GB/s', latency: '0.02 ms · Active', color: '#22C55E' },
++      { step: 'Hop 01', role: 'Ingress', name: 'U1 / U2 Compute', spec: 'PCIe Gen5 ×16 · 64 GB/s', latency: '0.02 ms · Active', color: '#A3E635' },
+       { step: 'Hop 02', role: 'Egress DSP', name: 'U3 Optical DSP', spec: '8×100G PAM4 Coherent', latency: '0.14 ms · Active', color: '#3B82F6' },
+       { step: 'Hop 03', role: 'Metro Ring', name: 'DWDM Fiber Span', spec: '800G ZR+ · OSNR 34.8 dB', latency: '1.12 ms · Active', color: '#3B82F6' },
+       { step: 'Hop 04', role: 'Peering', name: 'Core IXP-01 POP', spec: 'BGP Anycast · 0% Loss', latency: '1.84 ms RTT', color: '#3B82F6' },
+@@ -1006,7 +1006,7 @@ export const ROUTING_PATHS: Record<
+     label: '5G Tower Backhaul',
+     color: '#06B6D4',
+     hops: [
+-      { step: 'Hop 01', role: 'Ingress', name: 'U1 / U2 Compute', spec: 'PCIe Gen5 ×16 · MEC Slice', latency: '0.02 ms · Active', color: '#22C55E' },
++      { step: 'Hop 01', role: 'Ingress', name: 'U1 / U2 Compute', spec: 'PCIe Gen5 ×16 · MEC Slice', latency: '0.02 ms · Active', color: '#A3E635' },
+       { step: 'Hop 02', role: 'Optical PHY', name: 'U3 Optical DSP', spec: '25G eCPRI Fronthaul', latency: '0.16 ms · Active', color: '#3B82F6' },
+       { step: 'Hop 03', role: 'Radio Unit', name: 'U4 5G Baseband', spec: '64T64R · 28 GHz mmWave', latency: '0.48 ms · Active', color: '#06B6D4' },
+       { step: 'Hop 04', role: 'Air Interface', name: 'Tower-14 Sector A', spec: 'EVM 2.1% · 28.4 dB SNR', latency: '0.92 ms RTT', color: '#06B6D4' },
+@@ -1016,7 +1016,7 @@ export const ROUTING_PATHS: Record<
+     label: 'Ka-Band Sat Failover',
+     color: '#F59E0B',
+     hops: [
+-      { step: 'Hop 01', role: 'Ingress', name: 'U1 / U2 Compute', spec: 'Core Router Failover VRF', latency: '0.03 ms · Active', color: '#22C55E' },
++      { step: 'Hop 01', role: 'Ingress', name: 'U1 / U2 Compute', spec: 'Core Router Failover VRF', latency: '0.03 ms · Active', color: '#A3E635' },
+       { step: 'Hop 02', role: 'IF Handoff', name: 'U3 Optical DSP', spec: 'DVB-S2X Carrier Feed', latency: '0.20 ms · Active', color: '#3B82F6' },
+       { step: 'Hop 03', role: 'RF Dish', name: 'U5 Ka-Band Amp', spec: 'GaN-on-SiC · 11.6 dB Margin', latency: '1.40 ms · Standby', color: '#F59E0B' },
+       { step: 'Hop 04', role: 'Orbital Relay', name: 'LEO Constellation', spec: '29.5 GHz TX · Auto-Track', latency: '25.4 ms RTT', color: '#F59E0B' },
+diff --git a/src/index.css b/src/index.css
+index dde25ec..0dfd24d 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -9,30 +9,30 @@
+   --color-trace-vrm: #EF4444;
+   --color-trace-bmc: #F97316;
+   --color-trace-cpu: #A855F7;
+-  --color-trace-copper: #22C55E;
++  --color-trace-copper: #A3E635;
+   --color-trace-ofc: #3B82F6;
+   --color-trace-5g: #06B6D4;
+   --color-trace-sat: #F59E0B;
+ 
+-  --color-surface: #11131B;
+-  --color-surface-lowest: #0C0E16;
+-  --color-surface-low: #191B23;
+-  --color-surface-card: #1D1F27;
+-  --color-surface-high: #282A32;
+-  --color-surface-highest: #32343D;
+-  --color-border-hairline: #2E3240;
+-  --color-border-subtle: #434655;
+-  --color-accent: #B4C5FF;
++  --color-surface: #071A16;
++  --color-surface-lowest: #0A251E;
++  --color-surface-low: #0E2E26;
++  --color-surface-card: #11352C;
++  --color-surface-high: #17443A;
++  --color-surface-highest: #1F5044;
++  --color-border-hairline: #1E4A3D;
++  --color-border-subtle: #3B6F5F;
++  --color-accent: #E8C477;
+   --color-accent-strong: #2563EB;
+-  --color-ink: #E1E2ED;
+-  --color-ink-muted: #9BA0B3;
++  --color-ink: #ECF3EE;
++  --color-ink-muted: #A3BFB4;
+ }
+ 
+ @layer base {
+   html,
+   body {
+-    background-color: #11131B;
+-    color: #E1E2ED;
++    background-color: #071A16;
++    color: #ECF3EE;
+     font-family: var(--font-body);
+     overflow-x: hidden;
+   }
+@@ -44,7 +44,7 @@
+ }
+ 
+ .pcb-grid {
+-  background-image: radial-gradient(rgba(141, 144, 160, 0.16) 1px, transparent 1px);
++  background-image: radial-gradient(rgba(232, 196, 119, 0.14) 1px, transparent 1px);
+   background-size: 24px 24px;
+ }
+ 
+@@ -84,12 +84,12 @@
+   height: 8px;
+ }
+ ::-webkit-scrollbar-track {
+-  background: #0C0E16;
++  background: #0A251E;
+ }
+ ::-webkit-scrollbar-thumb {
+-  background: #2E3240;
++  background: #1E4A3D;
+   border-radius: 4px;
+ }
+ ::-webkit-scrollbar-thumb:hover {
+-  background: #434655;
++  background: #3B6F5F;
+ }
+diff --git a/src/main.tsx b/src/main.tsx
+index fce2d73..7a79dc2 100644
+--- a/src/main.tsx
++++ b/src/main.tsx
+@@ -21,8 +21,8 @@ class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryStat
+   render() {
+     if (this.state.error) {
+       return (
+-        <div className="min-h-screen bg-[#11131B] text-[#E1E2ED] flex items-center justify-center p-6">
+-          <div className="max-w-lg w-full rounded-xl bg-[#191B23] border border-[#EF4444]/50 p-6 space-y-2">
++        <div className="min-h-screen bg-[#071A16] text-[#ECF3EE] flex items-center justify-center p-6">
++          <div className="max-w-lg w-full rounded-xl bg-[#0E2E26] border border-[#EF4444]/50 p-6 space-y-2">
+             <h1 className="text-base font-semibold text-white">Unable to render walkthrough</h1>
+             <p className="text-xs font-mono text-[#FCA5A5] break-words">
+               {this.state.error.message || String(this.state.error)}
+@@ -47,7 +47,7 @@ function showFatalError(message: string) {
+   if (container.childElementCount > 0) return;
+   const box = document.createElement('div');
+   box.style.cssText =
+-    'min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#11131B;color:#E1E2ED;font-family:ui-monospace,monospace;font-size:13px;';
++    'min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#071A16;color:#ECF3EE;font-family:ui-monospace,monospace;font-size:13px;';
+   box.textContent = `Walkthrough failed to load: ${message}`;
+   container.appendChild(box);
+ }

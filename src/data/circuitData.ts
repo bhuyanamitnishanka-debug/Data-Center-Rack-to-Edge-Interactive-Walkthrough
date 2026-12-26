@@ -1,8 +1,8 @@
 export type Language = 'en' | 'hi' | 'or';
 
-export type ModuleId = 'vrm' | 'cpu' | 'bmc' | 'optical' | 'tower' | 'sat';
+export type ModuleId = 'vrm' | 'cpu' | 'bmc' | 'optical' | 'tower' | 'sat' | 'cooling';
 
-export type TraceDomain = 'vrm' | 'bmc' | 'cpu' | 'copper' | 'ofc' | '5g' | 'sat';
+export type TraceDomain = 'vrm' | 'bmc' | 'cpu' | 'copper' | 'ofc' | '5g' | 'sat' | 'cooling';
 
 export type FaultId = 'nominal' | 'vrm-droop' | 'ofc-cut' | '5g-jam';
 
@@ -110,7 +110,7 @@ export const TRACE_DOMAINS: TraceDomainMeta[] = [
     id: 'copper',
     label: 'Copper LAN',
     shortLabel: 'LAN',
-    color: '#22C55E',
+    color: '#A3E635',
     description: 'Short-reach RJ45 / DAC copper links into Top-of-Rack switch & OOB management',
   },
   {
@@ -134,16 +134,24 @@ export const TRACE_DOMAINS: TraceDomainMeta[] = [
     color: '#F59E0B',
     description: 'Ka-Band non-terrestrial failover uplink beaming RF to LEO satellites',
   },
+  {
+    id: 'cooling',
+    label: 'Liquid Cooling',
+    shortLabel: 'CDU',
+    color: '#14B8A6',
+    description: 'Closed-loop CDU manifold circulating coolant to CPU/GPU cold-plates',
+  },
 ];
 
 export const TRACE_COLOR_MAP: Record<TraceDomain, string> = {
   vrm: '#EF4444',
   bmc: '#F97316',
   cpu: '#A855F7',
-  copper: '#22C55E',
+  copper: '#A3E635',
   ofc: '#3B82F6',
   '5g': '#06B6D4',
   sat: '#F59E0B',
+  cooling: '#14B8A6',
 };
 
 export interface VideoFeedConfig {
@@ -165,7 +173,7 @@ export const VIDEO_FEEDS: VideoFeedConfig[] = [
   {
     id: 'rack',
     tabLabel: 'Rack Interior',
-    src: `${import.meta.env.BASE_URL}assets/aistudio/Data_center_server_rack_walkthrough_15e94933_a16bd222.mp4`,
+    src: 'assets/aistudio/Data_center_server_rack_walkthrough_15e94933_a16bd222.mp4',
     title: '42U Blade Chassis & LAN-to-OFC Conversion',
     subtitle: 'Camera zoom through CPU, GPU, copper LAN cables, Top-of-Rack switch, and blue fiber laser pulses',
     specLabel: '4K · 24FPS',
@@ -179,7 +187,7 @@ export const VIDEO_FEEDS: VideoFeedConfig[] = [
   {
     id: 'drone',
     tabLabel: 'OFC-Tower-Satellite',
-    src: `${import.meta.env.BASE_URL}assets/aistudio/Drone_flying_through_data_center_7fd64848_09076dd8.mp4`,
+    src: 'assets/aistudio/Drone_flying_through_data_center_7fd64848_09076dd8.mp4',
     title: 'Drone Flight: Rack Conduit to 5G & LEO Satellite',
     subtitle: 'Continuous flythrough from server aisle optical trays to 5G cell tower and Ka-Band dish uplink',
     specLabel: '4K · 24FPS',
@@ -861,6 +869,105 @@ export const MODULES: ModuleInfo[] = [
       },
     },
   },
+  {
+    id: 'cooling',
+    designator: 'U6',
+    shortName: 'CDU Cooling',
+    fullName: 'CDU & Liquid Cooling Controller',
+    subtitle: 'Direct-to-Chip Cold-Plate Loop · Dual Variable-Speed Pumps',
+    partNumber: 'CDU-CTL-400L',
+    processNode: 'Industrial MCU · Isolated ADC',
+    formFactor: '4U Rack Manifold Shelf (U11–U14)',
+    hostInterface: 'I2C / Modbus / Redfish',
+    firmwareRev: 'v2.4.1',
+    bayLocation: '42U Rack · U11–U14 Coolant Unit',
+    primaryColor: '#14B8A6',
+    primaryDomain: 'cooling',
+    connectedTraces: ['cooling', 'bmc', 'vrm'],
+    medium: 'Dielectric / Treated Coolant',
+    bandwidth: 'Up to 78% Heat Capture',
+    latency: '10 Hz Loop Control',
+    tdpWatts: 1100,
+    tjMaxC: 60,
+    nominalTempC: 28.4,
+    nominalWatts: 540,
+    inspectorMetrics: {
+      tempLabel: 'Supply Temp',
+      powerLabel: 'Pump Draw',
+      qualityLabel: 'Flow Rate',
+      qualityValue: '18.4 L/m',
+      qualitySub: 'Closed Loop · ΔP 1.4 bar',
+      lanesLabel: 'Leak Guard',
+      lanesValue: 'Dry',
+      lanesSub: 'Rope Sensors Armed',
+    },
+    pinoutSubtitle: 'Manifold Telemetry & Pump Drive',
+    pinoutPorts: [
+      { side: 'left', label: 'BMC I2C/PWM', domain: 'bmc' },
+      { side: 'left', label: '48V PUMP BUS', domain: 'vrm' },
+      { side: 'right', label: 'COLD-PLATE LOOP', domain: 'cooling' },
+    ],
+    registers: [
+      { domain: 'cooling', domainLabel: 'Liquid Cooling', pinBus: 'SUPPLY_TEMP_C', nominalSpec: '18–32 °C', liveReading: '22.0 °C · NOM' },
+      { domain: 'cooling', domainLabel: 'Liquid Cooling', pinBus: 'RETURN_TEMP_C', nominalSpec: '28–45 °C', liveReading: '31.4 °C · NOM' },
+      { domain: 'bmc', domainLabel: 'BMC I2C', pinBus: 'PUMP_DUTY_PCT', nominalSpec: '30–100%', liveReading: '62% · SYNC' },
+    ],
+    initialLogs: [
+      '[07:48:04] U6 CDU primary/secondary pumps balanced at 62% duty',
+      '[07:48:11] Manifold leak-detection circuit nominal (0 faults)',
+    ],
+    videoLink: { tab: 'rack', timestamp: 2.0 },
+    essay: {
+      en: {
+        tag: 'Module U6 · Thermal Management',
+        badge: 'Rack Liquid Cooling',
+        title: 'CDU & Direct-to-Chip Liquid Cooling Controller',
+        summary: 'Moves waste heat out of high-density CPU and GPU cold-plates using a closed liquid loop, cutting reliance on high-speed fan airflow.',
+        points: [
+          ['What it is', 'A Coolant Distribution Unit (CDU) shelf containing redundant pumps, a plate heat exchanger, manifold valves, and leak-detection sensors.'],
+          ['How the circuit works', 'Teal coolant lines connect the rack manifold to CPU/GPU cold-plates while the BMC coordinates pump speed and fan PWM over I2C.'],
+          ['Why it matters', 'Liquid carries heat far more effectively than air, helping high-power AI racks stay below thermal limits with lower fan noise and power overhead.'],
+        ],
+        architectureNotes: [
+          'Dual variable-speed pumps preserve circulation if one pump enters maintenance.',
+          'In Hybrid mode, the liquid loop handles roughly half the rack heat load while front-to-back air cools memory, storage, and optics.',
+          'Continuous differential-pressure and rope leak sensors signal immediate isolation alerts to the BMC.',
+        ],
+      },
+      hi: {
+        tag: 'मॉड्यूल U6 · थर्मल मैनेजमेंट',
+        badge: 'रैक लिक्विड कूलिंग',
+        title: 'CDU और डायरेक्ट-टू-चिप लिक्विड कूलिंग कंट्रोलर',
+        summary: 'बंद लिक्विड लूप की मदद से हाई-डेंसिटी CPU और GPU कोल्ड-प्लेट की गर्मी बाहर निकालता है, जिससे तेज़ पंखों पर निर्भरता कम होती है।',
+        points: [
+          ['यह क्या है', 'एक कूलेंट डिस्ट्रीब्यूशन यूनिट (CDU) शेल्फ जिसमें दो पंप, हीट एक्सचेंजर, मैनिफोल्ड वाल्व और लीक-डिटेक्शन सेंसर होते हैं।'],
+          ['सर्किट कैसे काम करता है', 'टील (Teal) कूलिंग लाइनें रैक मैनिफोल्ड को CPU/GPU कोल्ड-प्लेट से जोड़ती हैं, और BMC I2C के ज़रिए पंप व फैन की गति नियंत्रित करता है।'],
+          ['यह क्यों ज़रूरी है', 'हवा की तुलना में लिक्विड बहुत तेज़ी से गर्मी हटाता है, जिससे भारी AI रैक सुरक्षित तापमान और कम बिजली खर्च में चलते हैं।'],
+        ],
+        architectureNotes: [
+          'डुअल वैरिएबल-स्पीड पंप एक पंप के बंद होने पर भी सर्कुलेशन बनाए रखते हैं।',
+          'हाइब्रिड मोड में लिक्विड लूप लगभग आधी गर्मी निकालता है और बाकी हिस्सा हवा से ठंडा होता है।',
+          'लीक-डिटेक्शन और प्रेशर सेंसर तुरंत BMC को अलर्ट भेजते हैं।',
+        ],
+      },
+      or: {
+        tag: 'ମଡ୍ୟୁଲ୍ U6 · ଥର୍ମାଲ୍ ମ୍ୟାନେଜମେଣ୍ଟ୍',
+        badge: 'ର୍ୟାକ୍ ଲିକ୍ୱିଡ୍ କୁଲିଂ',
+        title: 'CDU ଏବଂ ଡାଇରେକ୍ଟ-ଟୁ-ଚିପ୍ ଲିକ୍ୱିଡ୍ କୁଲିଂ କଣ୍ଟ୍ରୋଲର୍',
+        summary: 'ବନ୍ଦ ଲିକ୍ୱିଡ୍ ଲୁପ୍ ଦ୍ୱାରା CPU ଓ GPU କୋଲ୍ଡ-ପ୍ଲେଟ୍ ର ଗରମକୁ ବାହାର କରିଦିଏ, ଯାହା ଫଳରେ ଫ୍ୟାନ୍ ଉପରେ ଚାପ କମିଯାଏ।',
+        points: [
+          ['ଏହା କଣ ଅଟେ', 'ଏକ କୁଲାଣ୍ଟ୍ ଡିଷ୍ଟ୍ରିବ୍ୟୁସନ୍ ୟୁନିଟ୍ (CDU) ସେଲ୍ଫ୍, ଯେଉଁଥିରେ ଡୁଆଲ୍ ପମ୍ପ୍, ହିଟ୍ ଏକ୍ସଚେଞ୍ଜର୍ ଏବଂ ଲିକ୍-ଡିଟେକ୍ସନ୍ ସେନ୍ସର୍ ଥାଏ।'],
+          ['ସର୍କିଟ୍ କିପରି କାମ କରେ', 'ଟିଲ୍ (Teal) କୁଲିଂ ପାଇପ୍ CPU/GPU କୋଲ୍ଡ-ପ୍ଲେଟ୍ ସହିତ ଯୋଡ଼ାଯାଏ ଏବଂ BMC ପମ୍ପ୍ ଓ ଫ୍ୟାନ୍ ଗତିକୁ ନିୟନ୍ତ୍ରଣ କରେ।'],
+          ['ଏହା କାହିଁକି ଗୁରୁତ୍ୱପୂର୍ଣ୍ଣ', 'ବାୟୁ ଅପେକ୍ଷା ତରଳ ପଦାର୍ଥ ବହୁତ ଶୀଘ୍ର ଗରମ ଶୋଷଣ କରେ, ତେଣୁ ଉଚ୍ଚ-ଶକ୍ତି AI ର୍ୟାକ୍ ସୁରକ୍ଷିତ ତାପମାତ୍ରାରେ କାମ କରେ।'],
+        ],
+        architectureNotes: [
+          'ଗୋଟିଏ ପମ୍ପ୍ ବନ୍ଦ ହେଲେ ମଧ୍ୟ ଦ୍ୱିତୀୟ ପମ୍ପ୍ କୁଲିଂ ଜାରି ରଖେ।',
+          'ହାଇବ୍ରିଡ୍ ମୋଡ୍ ରେ ଲିକ୍ୱିଡ୍ ଲୁପ୍ ଅଧା ଗରମ ବାହାର କରେ ଓ ବାକି ବାୟୁ ପ୍ରବାହ ଦ୍ୱାରା ଥଣ୍ଡା ହୁଏ।',
+          'ଲିକ୍ ଓ ପ୍ରେସର୍ ସେନ୍ସର୍ ତୁରନ୍ତ BMC କୁ ସତର୍କ ସୂଚନା ପଠାଏ।',
+        ],
+      },
+    },
+  },
 ];
 
 export const MODULE_MAP: Record<ModuleId, ModuleInfo> = MODULES.reduce(
@@ -906,6 +1013,7 @@ export const FAULT_SCENARIOS: Record<FaultId, FaultScenario> = {
       optical: { temp: 68.5, watts: 165, pct: 72 },
       tower: { temp: 62.1, watts: 192, pct: 66 },
       sat: { temp: 79.4, watts: 155, pct: 81 },
+      cooling: { temp: 28.4, watts: 540, pct: 48 },
     },
   },
   'vrm-droop': {
@@ -927,6 +1035,7 @@ export const FAULT_SCENARIOS: Record<FaultId, FaultScenario> = {
       optical: { temp: 72.1, watts: 176, pct: 79 },
       tower: { temp: 68.9, watts: 218, pct: 78 },
       sat: { temp: 77.4, watts: 170, pct: 84 },
+      cooling: { temp: 33.6, watts: 720, pct: 68 },
     },
   },
   'ofc-cut': {
@@ -948,6 +1057,7 @@ export const FAULT_SCENARIOS: Record<FaultId, FaultScenario> = {
       optical: { temp: 58.4, watts: 110, pct: 52 },
       tower: { temp: 64.5, watts: 215, pct: 74 },
       sat: { temp: 92.8, watts: 186, pct: 95 },
+      cooling: { temp: 29.1, watts: 560, pct: 50 },
     },
   },
   '5g-jam': {
@@ -969,6 +1079,7 @@ export const FAULT_SCENARIOS: Record<FaultId, FaultScenario> = {
       optical: { temp: 68.9, watts: 167, pct: 73 },
       tower: { temp: 81.8, watts: 240, pct: 92 },
       sat: { temp: 75.6, watts: 110, pct: 60 },
+      cooling: { temp: 29.8, watts: 590, pct: 52 },
     },
   },
 };
@@ -996,7 +1107,7 @@ export const ROUTING_PATHS: Record<
     label: 'Primary OFC Path',
     color: '#3B82F6',
     hops: [
-      { step: 'Hop 01', role: 'Ingress', name: 'U1 / U2 Compute', spec: 'PCIe Gen5 ×16 · 64 GB/s', latency: '0.02 ms · Active', color: '#22C55E' },
+      { step: 'Hop 01', role: 'Ingress', name: 'U1 / U2 Compute', spec: 'PCIe Gen5 ×16 · 64 GB/s', latency: '0.02 ms · Active', color: '#A3E635' },
       { step: 'Hop 02', role: 'Egress DSP', name: 'U3 Optical DSP', spec: '8×100G PAM4 Coherent', latency: '0.14 ms · Active', color: '#3B82F6' },
       { step: 'Hop 03', role: 'Metro Ring', name: 'DWDM Fiber Span', spec: '800G ZR+ · OSNR 34.8 dB', latency: '1.12 ms · Active', color: '#3B82F6' },
       { step: 'Hop 04', role: 'Peering', name: 'Core IXP-01 POP', spec: 'BGP Anycast · 0% Loss', latency: '1.84 ms RTT', color: '#3B82F6' },
@@ -1006,7 +1117,7 @@ export const ROUTING_PATHS: Record<
     label: '5G Tower Backhaul',
     color: '#06B6D4',
     hops: [
-      { step: 'Hop 01', role: 'Ingress', name: 'U1 / U2 Compute', spec: 'PCIe Gen5 ×16 · MEC Slice', latency: '0.02 ms · Active', color: '#22C55E' },
+      { step: 'Hop 01', role: 'Ingress', name: 'U1 / U2 Compute', spec: 'PCIe Gen5 ×16 · MEC Slice', latency: '0.02 ms · Active', color: '#A3E635' },
       { step: 'Hop 02', role: 'Optical PHY', name: 'U3 Optical DSP', spec: '25G eCPRI Fronthaul', latency: '0.16 ms · Active', color: '#3B82F6' },
       { step: 'Hop 03', role: 'Radio Unit', name: 'U4 5G Baseband', spec: '64T64R · 28 GHz mmWave', latency: '0.48 ms · Active', color: '#06B6D4' },
       { step: 'Hop 04', role: 'Air Interface', name: 'Tower-14 Sector A', spec: 'EVM 2.1% · 28.4 dB SNR', latency: '0.92 ms RTT', color: '#06B6D4' },
@@ -1016,7 +1127,7 @@ export const ROUTING_PATHS: Record<
     label: 'Ka-Band Sat Failover',
     color: '#F59E0B',
     hops: [
-      { step: 'Hop 01', role: 'Ingress', name: 'U1 / U2 Compute', spec: 'Core Router Failover VRF', latency: '0.03 ms · Active', color: '#22C55E' },
+      { step: 'Hop 01', role: 'Ingress', name: 'U1 / U2 Compute', spec: 'Core Router Failover VRF', latency: '0.03 ms · Active', color: '#A3E635' },
       { step: 'Hop 02', role: 'IF Handoff', name: 'U3 Optical DSP', spec: 'DVB-S2X Carrier Feed', latency: '0.20 ms · Active', color: '#3B82F6' },
       { step: 'Hop 03', role: 'RF Dish', name: 'U5 Ka-Band Amp', spec: 'GaN-on-SiC · 11.6 dB Margin', latency: '1.40 ms · Standby', color: '#F59E0B' },
       { step: 'Hop 04', role: 'Orbital Relay', name: 'LEO Constellation', spec: '29.5 GHz TX · Auto-Track', latency: '25.4 ms RTT', color: '#F59E0B' },

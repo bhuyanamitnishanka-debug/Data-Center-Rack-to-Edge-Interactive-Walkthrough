@@ -5,6 +5,7 @@ import {
   VIDEO_FEEDS,
   type VideoTabId,
 } from '../data/circuitData';
+import { asset } from '../utils/asset';
 
 interface VideoWalkthroughProps {
   activeTab: VideoTabId;
@@ -39,7 +40,7 @@ export function VideoWalkthrough({
 
   const feed = VIDEO_FEEDS.find((f) => f.id === activeTab) ?? VIDEO_FEEDS[0];
   const custom = customVideos[activeTab];
-  const videoSrc = custom ? custom.url : feed.src;
+  const videoSrc = custom ? custom.url : asset(feed.src);
 
   useEffect(() => {
     setHasError(false);
@@ -136,13 +137,13 @@ export function VideoWalkthrough({
   const progressPct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
 
   return (
-    <article className="rounded-xl bg-[#191B23] border border-[#2E3240] flex flex-col overflow-hidden">
+    <article className="rounded-xl bg-[#0E2E26] border border-[#1E4A3D] flex flex-col overflow-hidden">
       {/* Tabs Header */}
-      <div className="p-3.5 border-b border-[#2E3240] flex items-center justify-between gap-2">
+      <div className="p-3.5 border-b border-[#1E4A3D] flex items-center justify-between gap-2">
         <div
           role="tablist"
           aria-label="Video walkthrough feeds"
-          className="grid grid-cols-2 p-1 rounded-lg bg-[#0C0E16] border border-[#2E3240] gap-1 w-full"
+          className="grid grid-cols-2 p-1 rounded-lg bg-[#0A251E] border border-[#1E4A3D] gap-1 w-full"
         >
           {VIDEO_FEEDS.map((tab) => {
             const selected = tab.id === activeTab;
@@ -155,8 +156,8 @@ export function VideoWalkthrough({
                 onClick={() => onTabChange(tab.id)}
                 className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 truncate ${
                   selected
-                    ? 'bg-[#282A32] text-[#B4C5FF]'
-                    : 'text-[#9BA0B3] hover:text-[#E1E2ED]'
+                    ? 'bg-[#17443A] text-[#E8C477]'
+                    : 'text-[#A3BFB4] hover:text-[#ECF3EE]'
                 }`}
               >
                 {tab.tabLabel}
@@ -167,7 +168,7 @@ export function VideoWalkthrough({
       </div>
 
       {/* Video Viewport */}
-      <div className="relative aspect-video bg-[#0C0E16] overflow-hidden group">
+      <div className="relative aspect-video bg-[#0A251E] overflow-hidden group">
         {!hasError ? (
           <video
             key={videoSrc}
@@ -190,12 +191,12 @@ export function VideoWalkthrough({
             className="w-full h-full object-cover cursor-pointer"
           />
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center gap-3 bg-gradient-to-b from-[#151926] to-[#0C0E16]">
-            <Film className="w-8 h-8 text-[#9BA0B3]" aria-hidden="true" />
+          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center gap-3 bg-gradient-to-b from-[#0E2E26] to-[#0A251E]">
+            <Film className="w-8 h-8 text-[#A3BFB4]" aria-hidden="true" />
             <div className="flex flex-col gap-1">
-              <p className="text-sm font-medium text-[#E1E2ED]">Video Preview Unavailable</p>
-              <p className="text-xs text-[#9BA0B3] max-w-xs">
-                Place <span className="font-mono text-[#B4C5FF]">rack_to_tower.mp4</span> locally or load any MP4 clip below.
+              <p className="text-sm font-medium text-[#ECF3EE]">Video Preview Unavailable</p>
+              <p className="text-xs text-[#A3BFB4] max-w-xs">
+                Place <span className="font-mono text-[#E8C477]">rack_to_tower.mp4</span> locally or load any MP4 clip below.
               </p>
             </div>
             <button
@@ -231,7 +232,7 @@ export function VideoWalkthrough({
               className="w-full h-1.5 rounded-full bg-white/20 overflow-hidden cursor-pointer"
             >
               <div
-                className="h-full bg-[#B4C5FF] origin-left transition-transform duration-100"
+                className="h-full bg-[#E8C477] origin-left transition-transform duration-100"
                 style={{ transform: `scaleX(${progressPct / 100})` }}
               />
             </div>
@@ -242,7 +243,7 @@ export function VideoWalkthrough({
                   type="button"
                   onClick={togglePlay}
                   aria-label={isPlaying ? 'Pause video walkthrough' : 'Play video walkthrough'}
-                  className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-[#B4C5FF] text-[#002A78] hover:bg-white transition-colors shrink-0"
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-[#E8C477] text-[#221704] hover:bg-white transition-colors shrink-0"
                 >
                   {isPlaying ? (
                     <Pause className="w-4 h-4 fill-current" aria-hidden="true" />
@@ -271,7 +272,7 @@ export function VideoWalkthrough({
                   </p>
                 </div>
               </div>
-              <span className="font-mono text-[11px] text-[#B4C5FF] shrink-0 hidden sm:inline">
+              <span className="font-mono text-[11px] text-[#E8C477] shrink-0 hidden sm:inline">
                 {custom ? 'LOCAL MP4' : feed.specLabel}
               </span>
             </div>
@@ -280,7 +281,7 @@ export function VideoWalkthrough({
       </div>
 
       {/* Chapters & Local MP4 Upload Bar */}
-      <div className="p-3.5 border-t border-[#2E3240] bg-[#14161E] flex flex-col gap-2.5">
+      <div className="p-3.5 border-t border-[#1E4A3D] bg-[#0A251E] flex flex-col gap-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Video chapters">
             {feed.chapters.map((chapter, idx) => (
@@ -290,8 +291,8 @@ export function VideoWalkthrough({
                 onClick={() => handleChapterClick(idx, chapter.time, chapter.moduleId)}
                 className={`px-2.5 py-1 rounded-md text-xs font-medium border transition-colors whitespace-nowrap shrink-0 tabular-nums ${
                   activeChapterIdx === idx
-                    ? 'bg-[#282A32] border-[#B4C5FF] text-[#B4C5FF]'
-                    : 'bg-[#11131B] border-[#2E3240] text-[#9BA0B3] hover:text-[#E1E2ED] hover:border-[#434655]'
+                    ? 'bg-[#17443A] border-[#E8C477] text-[#E8C477]'
+                    : 'bg-[#071A16] border-[#1E4A3D] text-[#A3BFB4] hover:text-[#ECF3EE] hover:border-[#3B6F5F]'
                 }`}
               >
                 <span className="font-mono mr-1 opacity-80">{chapter.timeLabel}</span>
@@ -310,7 +311,7 @@ export function VideoWalkthrough({
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-[#2563EB]/15 border border-[#3B82F6]/40 text-[#B4C5FF] hover:bg-[#2563EB]/25 transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-[#2563EB]/15 border border-[#3B82F6]/40 text-[#E8C477] hover:bg-[#2563EB]/25 transition-colors whitespace-nowrap shrink-0"
           >
             <Upload className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Load .mp4</span>

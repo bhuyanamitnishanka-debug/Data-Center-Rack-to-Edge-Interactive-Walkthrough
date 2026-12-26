@@ -19,21 +19,21 @@ export function EngineeringEssayCard({
   const content = mod.essay[language];
 
   return (
-    <article className="flex-1 rounded-xl bg-[#191B23] border border-[#2E3240] flex flex-col overflow-hidden">
+    <article className="flex-1 rounded-xl bg-[#0E2E26] border border-[#1E4A3D] flex flex-col overflow-hidden">
       {/* Minimal Header */}
-      <header className="px-5 py-3.5 border-b border-[#2E3240] flex items-center justify-between gap-3">
+      <header className="px-5 py-3.5 border-b border-[#1E4A3D] flex items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 className="font-headline text-sm font-semibold text-white tracking-tight truncate">
             {copy.essayHeading}
           </h2>
         </div>
-        <div className="flex items-center gap-2 text-xs text-[#9BA0B3] shrink-0">
+        <div className="flex items-center gap-2 text-xs text-[#A3BFB4] shrink-0">
           <span
             className="w-2 h-2 rounded-full shrink-0"
             style={{ backgroundColor: mod.primaryColor }}
             aria-hidden="true"
           />
-          <span className="font-mono text-[#E1E2ED]">{mod.designator}</span>
+          <span className="font-mono text-[#ECF3EE]">{mod.designator}</span>
           <span aria-hidden="true">·</span>
           <span>{content.badge}</span>
         </div>
@@ -55,9 +55,9 @@ export function EngineeringEssayCard({
             {content.points.map(([heading, body]) => (
               <div
                 key={heading}
-                className="p-3 rounded-lg bg-[#11131B] border border-[#2E3240] flex flex-col gap-1"
+                className="p-3 rounded-lg bg-[#071A16] border border-[#1E4A3D] flex flex-col gap-1"
               >
-                <dt className="text-xs font-semibold text-[#E1E2ED]">{heading}</dt>
+                <dt className="text-xs font-semibold text-[#ECF3EE]">{heading}</dt>
                 <dd className="text-xs text-[#B5BAC9] leading-relaxed">{body}</dd>
               </div>
             ))}
@@ -65,22 +65,22 @@ export function EngineeringEssayCard({
         </div>
 
         {/* Clean 3-Metric Strip */}
-        <div className="grid grid-cols-3 gap-2.5 pt-3 border-t border-[#2E3240]">
+        <div className="grid grid-cols-3 gap-2.5 pt-3 border-t border-[#1E4A3D]">
           <div className="min-w-0">
-            <p className="text-[11px] text-[#9BA0B3] truncate">{copy.mediumLabel}</p>
-            <p className="font-mono text-xs font-medium text-[#E1E2ED] mt-0.5 truncate tabular-nums">
+            <p className="text-[11px] text-[#A3BFB4] truncate">{copy.mediumLabel}</p>
+            <p className="font-mono text-xs font-medium text-[#ECF3EE] mt-0.5 truncate tabular-nums">
               {mod.medium}
             </p>
           </div>
           <div className="min-w-0">
-            <p className="text-[11px] text-[#9BA0B3] truncate">{copy.bandwidthLabel}</p>
-            <p className="font-mono text-xs font-medium text-[#B4C5FF] mt-0.5 truncate tabular-nums">
+            <p className="text-[11px] text-[#A3BFB4] truncate">{copy.bandwidthLabel}</p>
+            <p className="font-mono text-xs font-medium text-[#E8C477] mt-0.5 truncate tabular-nums">
               {mod.bandwidth}
             </p>
           </div>
           <div className="min-w-0">
-            <p className="text-[11px] text-[#9BA0B3] truncate">{copy.latencyLabel}</p>
-            <p className="font-mono text-xs font-medium text-[#E1E2ED] mt-0.5 truncate tabular-nums">
+            <p className="text-[11px] text-[#A3BFB4] truncate">{copy.latencyLabel}</p>
+            <p className="font-mono text-xs font-medium text-[#ECF3EE] mt-0.5 truncate tabular-nums">
               {mod.latency}
             </p>
           </div>

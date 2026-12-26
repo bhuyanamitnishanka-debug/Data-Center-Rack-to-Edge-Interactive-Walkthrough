@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import {
   MODULE_MAP,
   type ModuleId,
@@ -8,6 +9,7 @@ import {
 
 interface CircuitSchematicProps {
   selectedModule: ModuleId;
+  fiberCut: boolean;
   onSelectModule: (id: ModuleId) => void;
 }
 
@@ -19,52 +21,98 @@ const TRACE_TO_PRIMARY_MODULE: Record<TraceDomain, ModuleId> = {
   ofc: 'optical',
   '5g': 'tower',
   sat: 'sat',
+  cooling: 'cooling',
+};
+
+const SVG_VIEWBOX_WIDTH = 860;
+
+// Horizontal centers (x + w / 2) of each ChipBlock in SVG viewBox coordinates
+const CHIP_CENTER_X: Record<ModuleId, number> = {
+  vrm: 134,
+  cpu: 318,
+  bmc: 134,
+  optical: 456,
+  tower: 664,
+  sat: 664,
+  cooling: 134,
 };
 
 export function CircuitSchematic({
   selectedModule,
+  fiberCut,
   onSelectModule,
 }: CircuitSchematicProps) {
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const svgRef = useRef<SVGSVGElement | null>(null);
+
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    const svg = svgRef.current;
+    if (!container || !svg) return;
+
+    const maxScroll = container.scrollWidth - container.clientWidth;
+    if (maxScroll <= 0) return;
+
+    const centerX = CHIP_CENTER_X[selectedModule];
+    const svgRect = svg.getBoundingClientRect();
+    const containerRect = container.getBoundingClientRect();
+    const chipOffsetInContent =
+      container.scrollLeft + (svgRect.left - containerRect.left) + (centerX / SVG_VIEWBOX_WIDTH) * svgRect.width;
+    const targetScrollLeft = Math.max(
+      0,
+      Math.min(maxScroll, chipOffsetInContent - container.clientWidth / 2)
+    );
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    container.scrollTo({
+      left: targetScrollLeft,
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    });
+  }, [selectedModule]);
+
   const activeMod = MODULE_MAP[selectedModule];
-  const allowedTraces = activeMod.connectedTraces;
+  const allowedTraces: TraceDomain[] = fiberCut
+    ? ['vrm', 'cpu', 'copper', 'ofc', 'sat']
+    : activeMod.connectedTraces;
 
   const isTraceActive = (trace: TraceDomain): boolean =>
     allowedTraces.includes(trace);
 
   const getTraceOpacity = (trace: TraceDomain): number =>
-    isTraceActive(trace) ? 1 : 0.2;
+    isTraceActive(trace) ? 1 : 0.28;
 
   const getTraceFlowClass = (trace: TraceDomain): string =>
     isTraceActive(trace) ? 'trace-flow' : '';
 
   const getChipOpacity = (id: ModuleId): number =>
-    selectedModule === id ? 1 : 0.58;
+    selectedModule === id ? 1 : 0.8;
 
   return (
     <section
       aria-label="Interactive Semiconductor and Telecom Circuit Diagram"
-      className="h-full rounded-xl bg-[#0C0E16] border border-[#2E3240] flex flex-col overflow-hidden"
+      className="h-full rounded-xl bg-[#0A251E] border border-[#1E4A3D] flex flex-col overflow-hidden"
     >
       {/* Minimal Header */}
-      <div className="px-5 py-4 border-b border-[#2E3240] bg-[#191B23] flex flex-wrap items-center justify-between gap-2">
+      <div className="px-5 py-4 border-b border-[#1E4A3D] bg-[#0E2E26] flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-headline text-base font-semibold text-white tracking-tight">
             System PCB Schematic
           </h2>
-          <p className="text-xs text-[#9BA0B3] mt-0.5">
+          <p className="text-xs text-[#A3BFB4] mt-0.5">
             Click any chip or trace to inspect its circuit path
           </p>
         </div>
-        <span className="font-mono text-xs text-[#B4C5FF] tabular-nums">
+        <span className="font-mono text-xs text-[#E8C477] tabular-nums">
           {activeMod.designator} · {activeMod.shortName}
         </span>
       </div>
 
       {/* Spacious Interactive SVG Canvas */}
-      <div className="relative flex-1 pcb-grid p-4 sm:p-6 flex items-center justify-center min-h-[420px]">
+      <div ref={scrollContainerRef} className="relative flex-1 pcb-grid p-4 sm:p-6 overflow-x-auto">
         <svg
+          ref={svgRef}
           viewBox="0 0 860 520"
-          className="w-full h-auto max-w-[860px] select-none"
+          className="w-full min-w-[640px] h-auto max-w-[860px] mx-auto select-none"
           role="img"
           aria-label="Interactive circuit board schematic connecting VRM Power ICs, Host CPU/GPU, BMC Controller, Optical Transceiver DSP, 5G Baseband ASIC, and Satellite RF Amplifier"
         >
@@ -76,14 +124,14 @@ export function CircuitSchematic({
             height="488"
             rx="12"
             fill="none"
-            stroke="#2E3240"
+            stroke="#1E4A3D"
             strokeWidth="1.25"
             strokeDasharray="5 5"
           />
           <text
             x="32"
             y="38"
-            fill="#6E7489"
+            fill="#86A89B"
             fontFamily="Source Code Pro, monospace"
             fontSize="11"
             fontWeight="500"
@@ -98,14 +146,14 @@ export function CircuitSchematic({
             height="488"
             rx="12"
             fill="none"
-            stroke="#2E3240"
+            stroke="#1E4A3D"
             strokeWidth="1.25"
             strokeDasharray="5 5"
           />
           <text
             x="574"
             y="38"
-            fill="#6E7489"
+            fill="#86A89B"
             fontFamily="Source Code Pro, monospace"
             fontSize="11"
             fontWeight="500"
@@ -114,9 +162,9 @@ export function CircuitSchematic({
           </text>
 
           {/* Mounting Holes */}
-          <circle cx="30" cy="490" r="3.5" fill="none" stroke="#434655" strokeWidth="1.2" />
-          <circle cx="526" cy="490" r="3.5" fill="none" stroke="#434655" strokeWidth="1.2" />
-          <circle cx="830" cy="490" r="3.5" fill="none" stroke="#434655" strokeWidth="1.2" />
+          <circle cx="30" cy="490" r="3.5" fill="none" stroke="#3B6F5F" strokeWidth="1.2" />
+          <circle cx="526" cy="490" r="3.5" fill="none" stroke="#3B6F5F" strokeWidth="1.2" />
+          <circle cx="830" cy="490" r="3.5" fill="none" stroke="#3B6F5F" strokeWidth="1.2" />
 
           {/* 1. RED: VRM Power (48V DC Rail) */}
           <g
@@ -160,9 +208,22 @@ export function CircuitSchematic({
           >
             <path d="M 206 392 L 266 392 L 266 174" fill="none" stroke={TRACE_COLOR_MAP.bmc} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="flow-line" />
             <path d="M 206 414 L 336 414 L 336 300 L 386 300" fill="none" stroke={TRACE_COLOR_MAP.bmc} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="flow-line" />
+            <path d="M 134 316 L 134 364" fill="none" stroke={TRACE_COLOR_MAP.bmc} strokeWidth="2.0" strokeLinecap="round" className="flow-line" />
             <circle cx="206" cy="392" r="3" fill={TRACE_COLOR_MAP.bmc} />
             <circle cx="266" cy="174" r="3" fill={TRACE_COLOR_MAP.bmc} />
             <circle cx="386" cy="300" r="3" fill={TRACE_COLOR_MAP.bmc} />
+          </g>
+
+          {/* 3b. TEAL: CDU Liquid Cooling Loop */}
+          <g
+            className={`trace-path cursor-pointer ${getTraceFlowClass('cooling')}`}
+            style={{ opacity: getTraceOpacity('cooling') }}
+            onClick={() => onSelectModule(TRACE_TO_PRIMARY_MODULE.cooling)}
+          >
+            <path d="M 206 264 L 250 264 L 250 174" fill="none" stroke={TRACE_COLOR_MAP.cooling} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" className="flow-line" />
+            <path d="M 206 280 L 236 280 L 236 164 L 236 154" fill="none" stroke={TRACE_COLOR_MAP.cooling} strokeWidth="2.0" strokeLinecap="round" strokeLinejoin="round" className="flow-line" opacity="0.7" />
+            <circle cx="206" cy="264" r="3" fill={TRACE_COLOR_MAP.cooling} />
+            <circle cx="250" cy="174" r="3" fill={TRACE_COLOR_MAP.cooling} />
           </g>
 
           {/* 4. GREEN: Copper LAN */}
@@ -186,7 +247,7 @@ export function CircuitSchematic({
           >
             <path d="M 526 248 L 548 248 L 548 166 L 584 166" fill="none" stroke={TRACE_COLOR_MAP.ofc} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" className="flow-line" />
             <path d="M 526 304 L 548 304 L 548 358 L 584 358" fill="none" stroke={TRACE_COLOR_MAP.ofc} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className="flow-line" />
-            <path d="M 526 276 L 784 276" fill="none" stroke={TRACE_COLOR_MAP.ofc} strokeWidth="3.4" strokeLinecap="round" className="flow-line" />
+            <path opacity={fiberCut ? 0.15 : 1} d="M 526 276 L 784 276" fill="none" stroke={TRACE_COLOR_MAP.ofc} strokeWidth="3.4" strokeLinecap="round" className="flow-line" />
             <circle cx="526" cy="276" r="3.2" fill={TRACE_COLOR_MAP.ofc} />
             <circle cx="584" cy="166" r="3" fill={TRACE_COLOR_MAP.ofc} />
             <circle cx="584" cy="358" r="3" fill={TRACE_COLOR_MAP.ofc} />
@@ -218,6 +279,13 @@ export function CircuitSchematic({
             <path d="M 819 344 A 38 38 0 0 1 819 404" fill="none" stroke={TRACE_COLOR_MAP.sat} strokeWidth="1.5" strokeLinecap="round" opacity="0.45" />
             <circle cx="744" cy="374" r="3.5" fill={TRACE_COLOR_MAP.sat} />
           </g>
+
+          {fiberCut && (
+            <g>
+              <path d="M 650 266 L 670 286 M 670 266 L 650 286" stroke="#FF6B5E" strokeWidth="4" strokeLinecap="round" />
+              <text x="660" y="304" textAnchor="middle" fill="#FF6B5E" fontSize="12" fontWeight="600">Fiber cut</text>
+            </g>
+          )}
 
           {/* External Edge Port Labels */}
           <text x="26" y="102" fill={TRACE_COLOR_MAP.vrm} fontFamily="Source Code Pro, monospace" fontSize="10.5" fontWeight="500">48V IN</text>
@@ -252,6 +320,20 @@ export function CircuitSchematic({
             titleLine1="CPU / GPU"
             subtitle="PCIe Gen5 · NVLink"
             showTopPins
+            onSelect={onSelectModule}
+          />
+
+          <ChipBlock
+            moduleId="cooling"
+            x={62}
+            y={224}
+            w={144}
+            h={92}
+            selected={selectedModule === 'cooling'}
+            opacity={getChipOpacity('cooling')}
+            titleLine1="CDU & Liquid"
+            titleLine2="Cooling Unit"
+            subtitle="Cold-Plate · Pumps"
             onSelect={onSelectModule}
           />
 
@@ -313,7 +395,7 @@ export function CircuitSchematic({
       </div>
 
       {/* Quiet Single-Row Color Legend */}
-      <div className="px-5 py-3 border-t border-[#2E3240] bg-[#191B23] flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+      <div className="px-5 py-3 border-t border-[#1E4A3D] bg-[#0E2E26] flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
         {TRACE_DOMAINS.map((domain) => {
           const active = isTraceActive(domain.id);
           return (
@@ -322,7 +404,7 @@ export function CircuitSchematic({
               type="button"
               onClick={() => onSelectModule(TRACE_TO_PRIMARY_MODULE[domain.id])}
               className={`inline-flex items-center gap-2 text-xs transition-opacity whitespace-nowrap ${
-                active ? 'text-[#E1E2ED] opacity-100' : 'text-[#9BA0B3] opacity-55 hover:opacity-90'
+                active ? 'text-[#ECF3EE] opacity-100' : 'text-[#A3BFB4] opacity-55 hover:opacity-90'
               }`}
             >
               <span
@@ -369,10 +451,11 @@ function ChipBlock({
   onSelect,
 }: ChipBlockProps) {
   const mod = MODULE_MAP[moduleId];
-  const strokeColor = selected ? mod.primaryColor : '#434655';
+  const strokeColor = selected ? mod.primaryColor : '#3B6F5F';
 
   return (
     <g
+      data-module-id={moduleId}
       className="cursor-pointer transition-opacity duration-150 focus:outline-none"
       style={{ opacity }}
       tabIndex={0}
@@ -406,7 +489,7 @@ function ChipBlock({
         width={w}
         height={h}
         rx="10"
-        fill={selected ? '#232735' : '#181B25'}
+        fill={selected ? '#143D32' : '#06130F'}
         stroke={strokeColor}
         strokeWidth={selected ? 2.4 : 1.4}
       />
@@ -414,7 +497,7 @@ function ChipBlock({
       <text
         x={x + 12}
         y={y + 22}
-        fill={selected ? mod.primaryColor : '#B4C5FF'}
+        fill={selected ? mod.primaryColor : '#E8C477'}
         fontFamily="Source Code Pro, monospace"
         fontSize="11"
         fontWeight="600"
@@ -448,7 +531,7 @@ function ChipBlock({
           <text
             x={x + 12}
             y={y + h - 14}
-            fill="#9BA0B3"
+            fill="#A3BFB4"
             fontFamily="Source Code Pro, monospace"
             fontSize="10.2"
           >
@@ -470,7 +553,7 @@ function ChipBlock({
           <text
             x={x + 12}
             y={y + h - 18}
-            fill="#9BA0B3"
+            fill="#A3BFB4"
             fontFamily="Source Code Pro, monospace"
             fontSize="10.5"
           >
