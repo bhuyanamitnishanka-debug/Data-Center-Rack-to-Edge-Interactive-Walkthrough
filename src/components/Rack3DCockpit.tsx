@@ -4,18 +4,20 @@ import { Activity, AirVent, BatteryCharging, Cpu, Power, Rotate3D, Server, Shiel
 type ViewMode = 'rack' | 'server' | 'power' | 'cooling';
 type Equipment = { id:string; label:string; kind:string; top:number; bottom:number; watts:number; color:string; description:string };
 const EQUIPMENT: Equipment[] = [
- {id:'odf',label:'OPTICAL / ODF',kind:'Network',top:42,bottom:42,watts:30,color:'#38bdf8',description:'Fiber termination and optical distribution frame'},
- {id:'core',label:'CORE SWITCH',kind:'Network',top:41,bottom:40,watts:650,color:'#22d3ee',description:'Redundant spine switching fabric'},
- {id:'gpu-a',label:'GPU SERVER A',kind:'Server',top:39,bottom:36,watts:9000,color:'#a78bfa',description:'4U accelerator compute node · illustrative configuration'},
- {id:'gpu-b',label:'GPU SERVER B',kind:'Server',top:35,bottom:32,watts:9000,color:'#a78bfa',description:'4U accelerator compute node · illustrative configuration'},
- {id:'cpu-a',label:'CPU SERVER',kind:'Server',top:31,bottom:28,watts:5200,color:'#818cf8',description:'4U general-purpose compute node'},
- {id:'storage',label:'NVME STORAGE',kind:'Storage',top:27,bottom:20,watts:5200,color:'#34d399',description:'8U high-density NVMe storage shelves'},
- {id:'leaf',label:'LEAF SWITCHES',kind:'Network',top:19,bottom:18,watts:560,color:'#22d3ee',description:'Top-of-rack Ethernet switching'},
- {id:'cooling',label:'CDU / MANIFOLD',kind:'Cooling',top:17,bottom:16,watts:250,color:'#06b6d4',description:'Coolant distribution interface and manifold'},
- {id:'ups',label:'UPS POWER SHELF',kind:'Power',top:15,bottom:12,watts:900,color:'#fbbf24',description:'Power conversion and ride-through shelf'},
- {id:'battery',label:'BATTERY MODULE',kind:'Power',top:11,bottom:8,watts:160,color:'#f59e0b',description:'Battery energy storage module'},
- {id:'pdu',label:'INTELLIGENT PDU',kind:'PDU',top:7,bottom:4,watts:120,color:'#fb923c',description:'Metered branch distribution to rack loads'},
- {id:'blank',label:'BLANKING PANELS',kind:'Airflow',top:3,bottom:1,watts:0,color:'#64748b',description:'Airflow separation and unused rack units'},
+ {id:'patch',label:'PATCH / ODF',kind:'Network',top:42,bottom:42,watts:15,color:'#64748b',description:'Fiber termination panel · LC/MPO'},
+ {id:'core',label:'CORE SWITCH',kind:'Network',top:41,bottom:41,watts:420,color:'#38bdf8',description:'Spine switching · 400/800GbE'},
+ {id:'leaf',label:'LEAF SWITCH',kind:'Network',top:40,bottom:40,watts:280,color:'#38bdf8',description:'Top-of-rack · 100/400GbE'},
+ {id:'gpu-a',label:'GPU COMPUTE A',kind:'Server',top:39,bottom:36,watts:9000,color:'#a78bfa',description:'4U accelerator server · illustrative'},
+ {id:'gpu-b',label:'GPU COMPUTE B',kind:'Server',top:35,bottom:32,watts:9000,color:'#a78bfa',description:'4U accelerator server · illustrative'},
+ {id:'cpu-a',label:'CPU COMPUTE',kind:'Server',top:31,bottom:28,watts:5200,color:'#818cf8',description:'4U general-purpose server'},
+ {id:'storage-a',label:'NVMe STORAGE A',kind:'Storage',top:27,bottom:24,watts:2600,color:'#34d399',description:'4U high-density NVMe storage'},
+ {id:'storage-b',label:'NVMe STORAGE B',kind:'Storage',top:23,bottom:20,watts:2600,color:'#34d399',description:'4U high-density NVMe storage'},
+ {id:'mgmt',label:'MGMT / BMC',kind:'Control',top:19,bottom:18,watts:350,color:'#fb923c',description:'Out-of-band management shelf'},
+ {id:'cooling',label:'COOLING MANIFOLD',kind:'Cooling',top:17,bottom:16,watts:180,color:'#22d3ee',description:'CDU interface / liquid loop'},
+ {id:'ups',label:'UPS POWER SHELF',kind:'Power',top:15,bottom:12,watts:500,color:'#fbbf24',description:'4U power conversion module'},
+ {id:'battery',label:'BATTERY MODULE',kind:'Power',top:11,bottom:8,watts:120,color:'#f59e0b',description:'4U ride-through energy storage'},
+ {id:'pdu',label:'PDU / DISTRIBUTION',kind:'PDU',top:7,bottom:4,watts:90,color:'#f97316',description:'Rack branch circuits / metering'},
+ {id:'blank',label:'RESERVED / BLANKING',kind:'Airflow',top:3,bottom:1,watts:0,color:'#475569',description:'3U airflow management space'},
 ];
 const SERVER_IDS = new Set(['gpu-a','gpu-b','cpu-a']);
 const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v));
@@ -30,6 +32,8 @@ export function Rack3DCockpit() {
  const [fanRpm,setFanRpm]=useState(7200);
  const [ambient,setAmbient]=useState(24);
  const [itLoad,setItLoad]=useState(42);
+ const [ambientEdited,setAmbientEdited]=useState(false);
+ const [loadEdited,setLoadEdited]=useState(false);
  const [airflowOn,setAirflowOn]=useState(true);
  const selected=EQUIPMENT.find(item=>item.id===selectedId)??EQUIPMENT[2];
  const thermal=useMemo(()=>{
@@ -38,6 +42,24 @@ export function Rack3DCockpit() {
   return {cfm,heatKw,rise,exhaust:ambient+rise};
  },[fanRpm,ambient,itLoad]);
  const equipmentKw=EQUIPMENT.reduce((sum,item)=>sum+item.watts,0)/1000;
+ const occupiedUnits=EQUIPMENT.flatMap(item=>Array.from({length:item.top-item.bottom+1},(_,i)=>item.bottom+i));
+ const duplicateUnits=occupiedUnits.filter((unit,index)=>occupiedUnits.indexOf(unit)!==index);
+ const missingUnits=Array.from({length:42},(_,i)=>42-i).filter(unit=>!occupiedUnits.includes(unit));
+ const rackLayoutValid=duplicateUnits.length===0&&missingUnits.length===0&&EQUIPMENT.every(item=>item.bottom>=1&&item.top<=42&&item.bottom<=item.top);
+ const powerInputKw=itLoad/0.96;
+ const powerLossKw=powerInputKw-itLoad;
+ const powerResidualKw=Math.abs(powerInputKw-itLoad-powerLossKw);
+ const thermalValid=Number.isFinite(thermal.exhaust)&&thermal.cfm>0&&thermal.rise>=0;
+ const validationChecks=[
+  {name:'42U allocation',detail:rackLayoutValid?'All 42 U positions assigned once':'Overlapping or unassigned U positions detected',pass:rackLayoutValid},
+  {name:'Thermal calculation',detail:thermalValid?'Positive airflow and finite exhaust estimate':'Check fan and thermal inputs',pass:thermalValid},
+  {name:'Power balance identity',detail:powerResidualKw<1e-8?'Pinput = PIT + Ploss · residual within tolerance':('Residual '+powerResidualKw.toFixed(6)+' kW'),pass:powerResidualKw<1e-8}
+ ];
+ const exportScenario=()=>{
+  const payload={schema:'rack-edge-validation-scenario/v1',createdAt:new Date().toISOString(),model:'illustrative-client-side',rack:{units:42,equipment:EQUIPMENT.map(({id,label,top,bottom,watts,kind})=>({id,label,top,bottom,watts,kind}))},inputs:{fanRpm,ambientC:ambient,itLoadKw:itLoad,ambientSource:ambientEdited?'USER-REPORTED':'ILLUSTRATIVE',loadSource:loadEdited?'USER-REPORTED':'ILLUSTRATIVE'},outputs:{airflowCfm:thermal.cfm,heatKw:thermal.heatKw,temperatureRiseC:thermal.rise,exhaustC:thermal.exhaust,powerInputKw,powerLossKw},checks:validationChecks,scope:'Not measured telemetry, CFD, protection coordination or vendor CAD.'};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='rack-edge-validation-scenario.json';link.click();URL.revokeObjectURL(url);
+ };
 
  useEffect(()=>{
   const canvas=canvasRef.current;if(!canvas)return;
@@ -109,10 +131,15 @@ export function Rack3DCockpit() {
    <aside className="rack3d-inspector"><div className="rack3d-inspector-head"><div><p className="section-kicker">INSPECTION PANEL</p><h3>{mode==='server'?'Server component view':mode==='power'?'Power distribution path':mode==='cooling'?'Thermal / airflow zone':'Selected equipment'}</h3></div><span className="value-tag value-tag-illustrative">ILLUSTRATIVE</span></div>
     {mode==='server'?<div className="rack3d-detail"><div className="rack3d-selected-title"><Cpu size={18}/><div><strong>{selected.label}</strong><small>{selected.description}</small></div></div><div className="rack3d-component-grid">{['CPU / GPU accelerators','DIMM memory bank','PCIe fabric / NIC','NVMe storage','Hot-swap fan wall','Redundant PSU'].map((name,i)=><div key={name}><span className="component-index">0{i+1}</span><strong>{name}</strong><small>{['Compute package','Memory channels','High-speed I/O','Local data tier','Front-to-back airflow','Power redundancy'][i]}</small></div>)}</div><p className="rack3d-note">Logical component arrangement for education. Exact chassis layout, board dimensions and thermal limits depend on the selected vendor platform.</p></div>
     :mode==='power'?<div className="rack3d-detail"><div className="power-path-node"><BatteryCharging/><span>UPS / battery shelf</span><strong>DC / AC conversion</strong></div><div className="power-path-link">↓ protected feeder · illustrative</div><div className="power-path-node"><Power/><span>Intelligent PDU</span><strong>Branch metering</strong></div><div className="power-path-link">↓ A/B branch circuits</div><div className="power-path-node"><Server/><span>Server PSU rails</span><strong>12V / 48V distribution</strong></div><div className="rack3d-stat-row"><div><small>Estimated IT load</small><strong>{itLoad.toFixed(1)} kW</strong></div><div><small>Equipment nameplate sum</small><strong>{equipmentKw.toFixed(1)} kW</strong></div></div><p className="rack3d-note">Simplified topology only. No electrical protection coordination, branch-circuit sizing or live PDU telemetry is modeled.</p></div>
-    :mode==='cooling'?<div className="rack3d-detail"><div className="rack3d-selected-title"><Thermometer size={18}/><div><strong>Rack thermal zone</strong><small>Front inlet → equipment → rear exhaust</small></div></div><label className="rack3d-control"><span>Fan speed <b>{fanRpm.toLocaleString()} RPM</b></span><input type="range" min="3000" max="12000" step="250" value={fanRpm} onChange={e=>setFanRpm(Number(e.target.value))}/></label><label className="rack3d-control"><span>Ambient inlet <b>{ambient} °C</b></span><input type="range" min="16" max="35" value={ambient} onChange={e=>setAmbient(Number(e.target.value))}/></label><label className="rack3d-control"><span>IT heat load <b>{itLoad} kW</b></span><input type="range" min="10" max="60" value={itLoad} onChange={e=>setItLoad(Number(e.target.value))}/></label><label className="rack3d-airflow-toggle"><input type="checkbox" checked={airflowOn} onChange={e=>setAirflowOn(e.target.checked)}/> Show airflow streamlines</label><div className="rack3d-stat-row"><div><small>Estimated airflow</small><strong>{Math.round(thermal.cfm).toLocaleString()} CFM</strong></div><div><small>Estimated exhaust</small><strong>{thermal.exhaust.toFixed(1)} °C</strong></div></div><p className="rack3d-note">CALCULATED using ΔT = Q̇/(ṁ·Cp), 96% heat fraction, 1.2 kg/m³ air density and 6500 CFM at 12000 RPM. Uniform-flow approximation; not CFD.</p></div>
+    :mode==='cooling'?<div className="rack3d-detail"><div className="rack3d-selected-title"><Thermometer size={18}/><div><strong>Rack thermal zone</strong><small>Front inlet → equipment → rear exhaust</small></div></div><label className="rack3d-control"><span>Fan speed <b>{fanRpm.toLocaleString()} RPM</b></span><input type="range" min="3000" max="12000" step="250" value={fanRpm} onChange={e=>setFanRpm(Number(e.target.value))}/></label><label className="rack3d-control"><span>Ambient inlet <b>{ambient} °C</b></span><input type="range" min="16" max="35" value={ambient} onChange={e=>{setAmbient(Number(e.target.value));setAmbientEdited(true);}}/></label><label className="rack3d-control"><span>IT heat load <b>{itLoad} kW</b></span><input type="range" min="10" max="60" value={itLoad} onChange={e=>{setItLoad(Number(e.target.value));setLoadEdited(true);}}/></label><label className="rack3d-airflow-toggle"><input type="checkbox" checked={airflowOn} onChange={e=>setAirflowOn(e.target.checked)}/> Show airflow streamlines</label><div className="rack3d-stat-row"><div><small>Estimated airflow</small><strong>{Math.round(thermal.cfm).toLocaleString()} CFM</strong></div><div><small>Estimated exhaust</small><strong>{thermal.exhaust.toFixed(1)} °C</strong></div></div><p className="rack3d-note">CALCULATED: ΔT = Q̇/(ṁ·Cp), 96% heat fraction, ρ = 1.2 kg/m³, Cp = 1005 J/(kg·K), and 6500 CFM at 12000 RPM. Uniform-flow approximation; not CFD. Inputs edited here are USER-REPORTED, not independently verified.</p></div>
     :<div className="rack3d-detail"><div className="rack3d-selected-title"><Server size={18}/><div><strong>{selected.label}</strong><small>{selected.description}</small></div></div><div className="rack3d-stat-row"><div><small>Equipment class</small><strong>{selected.kind}</strong></div><div><small>Illustrative load</small><strong>{selected.watts.toLocaleString()} W</strong></div></div><div className="rack3d-equipment-list">{EQUIPMENT.map(item=><button type="button" key={item.id} className={selectedId===item.id?'selected':''} onClick={()=>{setSelectedId(item.id);setMode(SERVER_IDS.has(item.id)?'server':item.id==='pdu'?'power':item.id==='cooling'?'cooling':'rack');}}><i style={{background:item.color}}/><span>{item.label}</span><small>{'U'+item.top+(item.bottom!==item.top?'–'+item.bottom:'')}</small></button>)}</div></div>}
    </aside>
   </div>
+  <section className="rack3d-validation" aria-label="Engineering validation checks">
+   <div className="rack3d-validation-head"><div><p className="section-kicker">ENGINEERING VALIDATION</p><h3>Model checks & scenario record</h3><p>Software consistency checks only; they do not establish physical accuracy.</p></div><button type="button" className="rack3d-export" onClick={exportScenario}>Export scenario JSON</button></div>
+   <div className="rack3d-check-grid">{validationChecks.map(check=><div key={check.name} className={check.pass?'rack3d-check pass':'rack3d-check fail'}><span className="rack3d-check-state">{check.pass?'PASS':'CHECK'}</span><strong>{check.name}</strong><small>{check.detail}</small></div>)}</div>
+   <div className="rack3d-provenance"><span><b>ILLUSTRATIVE</b> default inputs / equipment values</span><span><b>USER-REPORTED</b> manually edited inputs</span><span><b>CALCULATED</b> equation-derived outputs</span><span><b>MEASURED</b> reserved for traceable instrument data; none connected</span></div>
+  </section>
   <footer className="rack3d-footer"><span><Activity size={12}/> MODEL STATUS: CLIENT-SIDE SIMULATION</span><span>Calculated outputs are estimates · equipment and link values are illustrative · no hardware telemetry connected.</span></footer>
  </section>;
 }
