@@ -41,6 +41,8 @@ export function RackSimulationPanel() {
   const [ambientC, setAmbientC] = useState(24);
   const [efficiency, setEfficiency] = useState(96);
   const [dataMode, setDataMode] = useState<DataMode>('illustrative');
+  const [ambientEdited, setAmbientEdited] = useState(false);
+  const [loadEdited, setLoadEdited] = useState(false);
   const [opticalHealthy, setOpticalHealthy] = useState(true);
   const [fiveGHealthy, setFiveGHealthy] = useState(true);
   const [leoAvailable, setLeoAvailable] = useState(true);
@@ -88,7 +90,7 @@ export function RackSimulationPanel() {
           <button type="button" className={`mode-button ${dataMode === 'illustrative' ? 'mode-button-active' : ''}`} onClick={() => setDataMode('illustrative')}>Illustrative defaults</button>
           <button type="button" className={`mode-button ${dataMode === 'measured' ? 'mode-button-active' : ''}`} onClick={() => setDataMode('measured')}>Enter measured inputs</button>
         </div>
-        <p className="text-[10px] text-slate-500">{dataMode === 'measured' ? 'Operator-entered readings · not independently verified' : 'Example assumptions · not live telemetry'}</p>
+        <p className="text-[10px] text-slate-500">{dataMode === 'measured' ? (ambientEdited && loadEdited ? 'Both inputs operator-entered · not independently verified' : 'Adjust each input to mark it operator-measured') : 'Example assumptions · not live telemetry'}</p>
       </div>
 
       <div className="rack-sim-grid">
@@ -164,9 +166,9 @@ export function RackSimulationPanel() {
             </div>
             <div className="sim-control">
               <div className="flex items-center justify-between gap-2"><label htmlFor="ambient-temp">Room inlet temperature</label><strong>{ambientC.toFixed(1)} <small>°C</small></strong></div>
-              <input id="ambient-temp" type="range" min="16" max="35" step=".5" value={ambientC} onChange={(e)=>setAmbientC(Number(e.target.value))} className="sim-range"/>
+              <input id="ambient-temp" type="range" min="16" max="35" step=".5" value={ambientC} onChange={(e)=>{setAmbientC(Number(e.target.value));setAmbientEdited(true);}} className="sim-range"/>
               <div className="flex justify-between text-[9px] text-slate-600"><span>16°C</span><span>35°C</span></div>
-              <ValueTag kind={dataMode}/>{dataMode==='measured' && <span className="ml-2 text-[9px] text-slate-500">Operator-entered sensor reading</span>}
+              <ValueTag kind={dataMode==='measured' && ambientEdited ? 'measured' : 'illustrative'}/>{dataMode==='measured' && <span className="ml-2 text-[9px] text-slate-500">{ambientEdited ? 'Operator-entered · unverified' : 'Edit this control to enter a measured value'}</span>}
             </div>
             <div className="thermal-results">
               <div><span>Air volume</span><strong>{Math.round(calculations.airflowCfm).toLocaleString()} <small>CFM</small></strong><ValueTag kind="calculated"/></div>
@@ -180,7 +182,7 @@ export function RackSimulationPanel() {
             <div className="sim-card-heading"><span className="sim-icon sim-icon-amber"><Zap size={16}/></span><div className="min-w-0 flex-1"><p className="section-kicker">POWER / DC BUS</p><h3>Power-flow model</h3></div><ValueTag kind="calculated"/></div>
             <div className="sim-control">
               <div className="flex items-center justify-between gap-2"><label htmlFor="it-load">IT equipment load</label><strong>{itLoadKw.toFixed(1)} <small>kW</small></strong></div>
-              <input id="it-load" type="range" min="5" max="80" step=".5" value={itLoadKw} onChange={(e)=>setItLoadKw(Number(e.target.value))} className="sim-range"/>
+              <input id="it-load" type="range" min="5" max="80" step=".5" value={itLoadKw} onChange={(e)=>{setItLoadKw(Number(e.target.value));setLoadEdited(true);}} className="sim-range"/>
               <div className="flex justify-between text-[9px] text-slate-600"><span>5 kW</span><span>80 kW</span></div>
               <ValueTag kind={dataMode}/>
             </div>
