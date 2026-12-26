@@ -1,0 +1,775 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Center Rack &amp; Telecom Circuit Explorer</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'trace-vrm': '#EF4444',
+        'trace-copper': '#22C55E',
+        'trace-ofc': '#3B82F6',
+        'trace-5g': '#06B6D4',
+        'trace-sat': '#F59E0B',
+        'light-primary': '#004AC6',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#2563EB',
+        'light-on-primary-container': '#EEEFFF',
+        'light-secondary': '#495C95',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#ACBFFF',
+        'light-on-secondary-container': '#394C84',
+        'light-tertiary': '#943700',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#BC4800',
+        'light-on-tertiary-container': '#FFEDE6',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#191B23',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#D9D9E5',
+        'light-surface-bright': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F3FE',
+        'light-surface-container': '#EDEDF9',
+        'light-surface-container-high': '#E7E7F3',
+        'light-surface-container-highest': '#E1E2ED',
+        'light-on-surface': '#191B23',
+        'light-surface-variant': '#DFE1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#737686',
+        'light-outline-variant': '#C3C6D7',
+        'dark-primary': '#B4C5FF',
+        'dark-on-primary': '#002A78',
+        'dark-primary-container': '#2563EB',
+        'dark-on-primary-container': '#EEEFFF',
+        'dark-secondary': '#B4C5FF',
+        'dark-on-secondary': '#182D63',
+        'dark-secondary-container': '#33467E',
+        'dark-on-secondary-container': '#A4B6F5',
+        'dark-tertiary': '#FFB596',
+        'dark-on-tertiary': '#581E00',
+        'dark-tertiary-container': '#BC4800',
+        'dark-on-tertiary-container': '#FFEDE6',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E1E2ED',
+        'dark-surface': '#11131B',
+        'dark-surface-dim': '#11131B',
+        'dark-surface-bright': '#373942',
+        'dark-surface-container-lowest': '#0C0E16',
+        'dark-surface-container-low': '#191B23',
+        'dark-surface-container': '#1D1F27',
+        'dark-surface-container-high': '#282A32',
+        'dark-surface-container-highest': '#32343D',
+        'dark-on-surface': '#E1E2ED',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C3C6D7',
+        'dark-outline': '#8D90A0',
+        'dark-outline-variant': '#434655',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Wix Madefor Display"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'panel-switch': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-switch': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-switch': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .pcb-grid {
+      background-image: radial-gradient(rgba(141, 144, 160, 0.16) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .trace-path {
+      transition: opacity 120ms ease-out, stroke-width 120ms ease-out;
+    }
+    .chip-node {
+      transition: opacity 120ms ease-out, border-color 120ms ease-out;
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex flex-col p-gutter-lg gap-gutter-lg max-w-[1440px] mx-auto" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Minimalist Top Header -->
+    <header class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-light-primary dark:text-dark-primary text-[22px]" aria-hidden="true">memory</span>
+        <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">
+          Data Center Rack &amp; Telecom Circuit Explorer
+        </h1>
+      </div>
+      <div class="flex items-center gap-gutter-md">
+        <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">
+          REV 4.2 · 48V BACKPLANE · 800G / 5G / KA-BAND
+        </span>
+      </div>
+    </header>
+
+    <!-- Main 60% / 40% Asymmetric Workspace Grid -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-5 gap-gutter-lg items-stretch">
+
+      <!-- LEFT PANEL (60% width -> 3 of 5 columns): Electronic Circuit Board Schematic -->
+      <section aria-label="Electronic Circuit Board Schematic" class="lg:col-span-3 rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant flex flex-col overflow-hidden">
+        <!-- Schematic Header & Trace Legend Filters -->
+        <div class="p-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm bg-light-surface-container-low dark:bg-dark-surface-container-low">
+          <div class="flex items-center gap-gutter-sm">
+            <h2 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">
+              System PCB Schematic
+            </h2>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">
+              5 SIGNAL DOMAINS
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-xs" role="group" aria-label="Filter signal traces">
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-trace-filter="vrm" type="button" aria-pressed="false" class="trace-filter-btn inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary font-label text-label-sm transition-colors duration-state-change ease-state-change">
+              <span class="w-2 h-2 rounded-full bg-trace-vrm" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm">VRM Power</span>
+            </button>
+
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-trace-filter="copper" type="button" aria-pressed="false" class="trace-filter-btn inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary font-label text-label-sm transition-colors duration-state-change ease-state-change">
+              <span class="w-2 h-2 rounded-full bg-trace-copper" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm">Copper LAN</span>
+            </button>
+
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-trace-filter="ofc" type="button" aria-pressed="false" class="trace-filter-btn inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary font-label text-label-sm transition-colors duration-state-change ease-state-change">
+              <span class="w-2 h-2 rounded-full bg-trace-ofc" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm">OFC Optical Fiber</span>
+            </button>
+
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-trace-filter="5g" type="button" aria-pressed="false" class="trace-filter-btn inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary font-label text-label-sm transition-colors duration-state-change ease-state-change">
+              <span class="w-2 h-2 rounded-full bg-trace-5g" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm">5G Tower</span>
+            </button>
+
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-trace-filter="sat" type="button" aria-pressed="false" class="trace-filter-btn inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary font-label text-label-sm transition-colors duration-state-change ease-state-change">
+              <span class="w-2 h-2 rounded-full bg-trace-sat" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm">Satellite RF</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Schematic Canvas Area -->
+        <div class="relative flex-1 pcb-grid p-gutter-lg flex items-center justify-center min-h-[560px]">
+          <svg viewBox="0 0 820 560" class="w-full h-auto max-w-[820px] select-none" role="img" aria-label="Electronic circuit board schematic connecting CPU/GPU, BMC Controller, Optical Transceiver DSP, 5G Baseband ASIC, and Satellite RF Amplifier">
+            <!-- Subtle Board Boundary & Mounting Holes -->
+            <rect x="16" y="16" width="788" height="528" rx="10" class="fill-none stroke-light-outline-variant dark:stroke-dark-outline-variant" stroke-width="1" stroke-dasharray="4 4" opacity="0.55"></rect>
+            <circle cx="32" cy="32" r="4" class="fill-none stroke-light-outline-variant dark:stroke-dark-outline-variant" stroke-width="1.5"></circle>
+            <circle cx="788" cy="32" r="4" class="fill-none stroke-light-outline-variant dark:stroke-dark-outline-variant" stroke-width="1.5"></circle>
+            <circle cx="32" cy="528" r="4" class="fill-none stroke-light-outline-variant dark:stroke-dark-outline-variant" stroke-width="1.5"></circle>
+            <circle cx="788" cy="528" r="4" class="fill-none stroke-light-outline-variant dark:stroke-dark-outline-variant" stroke-width="1.5"></circle>
+
+            <!-- ==================== -->
+            <!-- COLOR-CODED PCB TRACES -->
+            <!-- ==================== -->
+
+            <!-- 1. RED: VRM Power Bus (48V DC Rail feeding CPU/GPU, BMC, DSP, 5G ASIC, Sat RF) -->
+            <g class="trace-path" data-trace="vrm">
+              <!-- Main 48V Power Rail along top-left -->
+              <path d="M 64 112 L 176 112" class="stroke-trace-vrm fill-none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+              <!-- Power tap down to BMC Controller -->
+              <path d="M 116 112 L 116 392 L 176 392" class="stroke-trace-vrm fill-none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              <!-- Power tap across to Optical Transceiver DSP -->
+              <path d="M 272 172 L 272 232 L 424 232" class="stroke-trace-vrm fill-none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              <!-- Power tap to 5G Baseband ASIC -->
+              <path d="M 488 200 L 488 124 L 560 124" class="stroke-trace-vrm fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              <!-- Power tap to Satellite RF Amplifier -->
+              <path d="M 488 312 L 488 396 L 560 396" class="stroke-trace-vrm fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+
+              <!-- Vias & Pads -->
+              <circle cx="64" cy="112" r="5" class="fill-trace-vrm"></circle>
+              <circle cx="116" cy="112" r="4" class="fill-trace-vrm"></circle>
+              <circle cx="176" cy="112" r="3.5" class="fill-trace-vrm"></circle>
+              <circle cx="176" cy="392" r="3.5" class="fill-trace-vrm"></circle>
+              <circle cx="424" cy="232" r="3.5" class="fill-trace-vrm"></circle>
+              <circle cx="560" cy="124" r="3.5" class="fill-trace-vrm"></circle>
+              <circle cx="560" cy="396" r="3.5" class="fill-trace-vrm"></circle>
+            </g>
+
+            <!-- 2. GREEN: Copper LAN (Management & PCIe/10GbE Copper Backplane) -->
+            <g class="trace-path" data-trace="copper">
+              <!-- CPU/GPU <-> BMC Controller -->
+              <path d="M 232 172 L 232 344" class="stroke-trace-copper fill-none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M 244 172 L 244 344" class="stroke-trace-copper fill-none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"></path>
+              <!-- BMC Controller -> Copper RJ45 Management Out -->
+              <path d="M 176 420 L 64 420" class="stroke-trace-copper fill-none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              <!-- BMC Controller -> Optical DSP telemetry -->
+              <path d="M 344 392 L 388 392 L 388 288 L 424 288" class="stroke-trace-copper fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+
+              <circle cx="232" cy="172" r="3.5" class="fill-trace-copper"></circle>
+              <circle cx="232" cy="344" r="3.5" class="fill-trace-copper"></circle>
+              <circle cx="64" cy="420" r="5" class="fill-trace-copper"></circle>
+              <circle cx="424" cy="288" r="3.5" class="fill-trace-copper"></circle>
+            </g>
+
+            <!-- 3. BLUE: OFC Optical Fiber (High-Speed SerDes -> Optical Transceiver DSP -> External Fiber Trunk) -->
+            <g class="trace-path" data-trace="ofc">
+              <!-- CPU/GPU -> Optical Transceiver DSP (800G SerDes) -->
+              <path d="M 344 116 L 396 116 L 396 256 L 424 256" class="stroke-trace-ofc fill-none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M 344 128 L 384 128 L 384 268 L 424 268" class="stroke-trace-ofc fill-none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              <!-- Optical DSP -> 5G Baseband ASIC (Fronthaul eCPRI) -->
+              <path d="M 520 228 L 520 156 L 560 156" class="stroke-trace-ofc fill-none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              <!-- Optical DSP -> Satellite RF Amplifier (IF/Fiber Link) -->
+              <path d="M 520 312 L 520 372 L 560 372" class="stroke-trace-ofc fill-none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              <!-- Optical DSP -> OFC Trunk Port -->
+              <path d="M 556 262 L 756 262" class="stroke-trace-ofc fill-none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+
+              <circle cx="344" cy="116" r="3.5" class="fill-trace-ofc"></circle>
+              <circle cx="424" cy="256" r="3.5" class="fill-trace-ofc"></circle>
+              <circle cx="560" cy="156" r="3.5" class="fill-trace-ofc"></circle>
+              <circle cx="560" cy="372" r="3.5" class="fill-trace-ofc"></circle>
+              <circle cx="756" cy="262" r="5" class="fill-trace-ofc"></circle>
+            </g>
+
+            <!-- 4. CYAN: Nearby 5G Tower Link -->
+            <g class="trace-path" data-trace="5g">
+              <path d="M 708 136 L 756 136" class="stroke-trace-5g fill-none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+              <!-- RF Wave arcs -->
+              <path d="M 768 124 A 16 16 0 0 1 768 148" class="stroke-trace-5g fill-none" stroke-width="2" stroke-linecap="round"></path>
+              <path d="M 776 116 A 26 26 0 0 1 776 156" class="stroke-trace-5g fill-none" stroke-width="2" stroke-linecap="round" opacity="0.7"></path>
+              <circle cx="708" cy="136" r="3.5" class="fill-trace-5g"></circle>
+            </g>
+
+            <!-- 5. GOLD: Satellite RF Link -->
+            <g class="trace-path" data-trace="sat">
+              <path d="M 708 396 L 756 396" class="stroke-trace-sat fill-none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+              <!-- Dish / Uplink arcs -->
+              <path d="M 768 384 A 16 16 0 0 1 768 408" class="stroke-trace-sat fill-none" stroke-width="2" stroke-linecap="round"></path>
+              <path d="M 776 376 A 26 26 0 0 1 776 416" class="stroke-trace-sat fill-none" stroke-width="2" stroke-linecap="round" opacity="0.7"></path>
+              <circle cx="708" cy="396" r="3.5" class="fill-trace-sat"></circle>
+            </g>
+
+            <!-- ==================== -->
+            <!-- EXTERNAL EDGE PORTS  -->
+            <!-- ==================== -->
+            <text x="48" y="96" class="fill-trace-vrm font-mono text-[11px]" font-family="Source Code Pro, monospace">48V IN</text>
+            <text x="48" y="442" class="fill-trace-copper font-mono text-[11px]" font-family="Source Code Pro, monospace">1GbE LAN</text>
+            <text x="720" y="248" class="fill-trace-ofc font-mono text-[11px]" font-family="Source Code Pro, monospace">OFC TRUNK</text>
+            <text x="716" y="106" class="fill-trace-5g font-mono text-[11px]" font-family="Source Code Pro, monospace">5G TOWER</text>
+            <text x="716" y="366" class="fill-trace-sat font-mono text-[11px]" font-family="Source Code Pro, monospace">SAT RF</text>
+
+            <!-- ==================== -->
+            <!-- SEMICONDUCTOR BLOCKS -->
+            <!-- ==================== -->
+
+            <!-- U1: CPU / GPU -->
+            <g class="chip-node cursor-pointer" data-chip="cpu-gpu" data-traces="vrm,copper,ofc" tabindex="0" role="button" aria-label="Select CPU/GPU block">
+              <!-- IC Pins -->
+              <line x1="196" y1="68" x2="196" y2="76" class="stroke-light-outline dark:stroke-dark-outline" stroke-width="2"></line>
+              <line x1="220" y1="68" x2="220" y2="76" class="stroke-light-outline dark:stroke-dark-outline" stroke-width="2"></line>
+              <line x1="244" y1="68" x2="244" y2="76" class="stroke-light-outline dark:stroke-dark-outline" stroke-width="2"></line>
+              <line x1="268" y1="68" x2="268" y2="76" class="stroke-light-outline dark:stroke-dark-outline" stroke-width="2"></line>
+              <line x1="292" y1="68" x2="292" y2="76" class="stroke-light-outline dark:stroke-dark-outline" stroke-width="2"></line>
+              <line x1="316" y1="68" x2="316" y2="76" class="stroke-light-outline dark:stroke-dark-outline" stroke-width="2"></line>
+
+              <rect x="176" y="76" width="168" height="96" rx="8" class="fill-light-surface-container dark:fill-dark-surface-container stroke-light-outline-variant dark:stroke-dark-outline-variant" stroke-width="1.5"></rect>
+              <rect x="186" y="86" width="28" height="18" rx="3" class="fill-light-surface-container-high dark:fill-dark-surface-container-high"></rect>
+              <text x="193" y="99" class="fill-light-primary dark:fill-dark-primary" font-family="Source Code Pro, monospace" font-size="11" font-weight="500">U1</text>
+              <text x="188" y="128" class="fill-light-on-surface dark:fill-dark-on-surface" font-family="Wix Madefor Display, sans-serif" font-size="15" font-weight="600">CPU / GPU</text>
+              <text x="188" y="148" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant" font-family="Source Code Pro, monospace" font-size="11">PCIe Gen5 · Compute</text>
+            </g>
+
+            <!-- U2: BMC Controller -->
+            <g class="chip-node cursor-pointer" data-chip="bmc" data-traces="vrm,copper" tabindex="0" role="button" aria-label="Select BMC Controller block">
+              <rect x="176" y="344" width="168" height="96" rx="8" class="fill-light-surface-container dark:fill-dark-surface-container stroke-light-outline-variant dark:stroke-dark-outline-variant" stroke-width="1.5"></rect>
+              <rect x="186" y="354" width="28" height="18" rx="3" class="fill-light-surface-container-high dark:fill-dark-surface-container-high"></rect>
+              <text x="193" y="367" class="fill-light-primary dark:fill-dark-primary" font-family="Source Code Pro, monospace" font-size="11" font-weight="500">U2</text>
+              <text x="188" y="396" class="fill-light-on-surface dark:fill-dark-on-surface" font-family="Wix Madefor Display, sans-serif" font-size="15" font-weight="600">BMC Controller</text>
+              <text x="188" y="416" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant" font-family="Source Code Pro, monospace" font-size="11">Out-of-Band · IPMI</text>
+            </g>
+
+            <!-- U3: Optical Transceiver DSP -->
+            <g class="chip-node cursor-pointer" data-chip="dsp" data-traces="vrm,copper,ofc" tabindex="0" role="button" aria-label="Select Optical Transceiver DSP block">
+              <rect x="424" y="200" width="132" height="112" rx="8" class="fill-light-surface-container dark:fill-dark-surface-container stroke-light-outline-variant dark:stroke-dark-outline-variant" stroke-width="1.5"></rect>
+              <rect x="434" y="210" width="28" height="18" rx="3" class="fill-light-surface-container-high dark:fill-dark-surface-container-high"></rect>
+              <text x="441" y="223" class="fill-light-primary dark:fill-dark-primary" font-family="Source Code Pro, monospace" font-size="11" font-weight="500">U3</text>
+              <text x="434" y="250" class="fill-light-on-surface dark:fill-dark-on-surface" font-family="Wix Madefor Display, sans-serif" font-size="14" font-weight="600">Optical</text>
+              <text x="434" y="268" class="fill-light-on-surface dark:fill-dark-on-surface" font-family="Wix Madefor Display, sans-serif" font-size="14" font-weight="600">Transceiver DSP</text>
+              <text x="434" y="290" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant" font-family="Source Code Pro, monospace" font-size="11">800G ZR+ PAM4</text>
+            </g>
+
+            <!-- U4: 5G Baseband ASIC -->
+            <g class="chip-node cursor-pointer" data-chip="5g-asic" data-traces="vrm,ofc,5g" tabindex="0" role="button" aria-label="Select 5G Baseband ASIC block">
+              <rect x="560" y="88" width="148" height="96" rx="8" class="fill-light-surface-container dark:fill-dark-surface-container stroke-light-outline-variant dark:stroke-dark-outline-variant" stroke-width="1.5"></rect>
+              <rect x="570" y="98" width="28" height="18" rx="3" class="fill-light-surface-container-high dark:fill-dark-surface-container-high"></rect>
+              <text x="577" y="111" class="fill-light-primary dark:fill-dark-primary" font-family="Source Code Pro, monospace" font-size="11" font-weight="500">U4</text>
+              <text x="570" y="140" class="fill-light-on-surface dark:fill-dark-on-surface" font-family="Wix Madefor Display, sans-serif" font-size="14" font-weight="600">5G Baseband ASIC</text>
+              <text x="570" y="160" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant" font-family="Source Code Pro, monospace" font-size="11">eCPRI · 28 GHz</text>
+            </g>
+
+            <!-- U5: Satellite RF Amplifier -->
+            <g class="chip-node cursor-pointer" data-chip="sat-rf" data-traces="vrm,ofc,sat" tabindex="0" role="button" aria-label="Select Satellite RF Amplifier block">
+              <rect x="560" y="344" width="148" height="96" rx="8" class="fill-light-surface-container dark:fill-dark-surface-container stroke-light-outline-variant dark:stroke-dark-outline-variant" stroke-width="1.5"></rect>
+              <rect x="570" y="354" width="28" height="18" rx="3" class="fill-light-surface-container-high dark:fill-dark-surface-container-high"></rect>
+              <text x="577" y="367" class="fill-light-primary dark:fill-dark-primary" font-family="Source Code Pro, monospace" font-size="11" font-weight="500">U5</text>
+              <text x="570" y="396" class="fill-light-on-surface dark:fill-dark-on-surface" font-family="Wix Madefor Display, sans-serif" font-size="14" font-weight="600">Satellite RF Amp</text>
+              <text x="570" y="416" class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant" font-family="Source Code Pro, monospace" font-size="11">GaN · Ka-Band</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Circuit Diagnostics & Signal Quality Metrics Panel -->
+        <div id="diagnostics-panel" aria-label="Circuit Diagnostics and Signal Quality Metrics" class="px-gutter-md py-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low flex flex-col gap-gutter-sm">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" aria-hidden="true">monitoring</span>
+              <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">
+                Circuit Diagnostics &amp; Signal Quality
+              </h3>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <span id="diag-scope-label" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary" data-design-text-token="mono-sm">
+                SCOPE: ALL DOMAINS
+              </span>
+              <span class="font-mono text-mono-sm text-trace-copper tabular-nums" data-design-text-token="mono-sm">
+                5/5 LOCKED
+              </span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm">
+            <div data-diag-trace="vrm" class="diag-card p-gutter-sm rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">VRM Rail</span>
+                <span class="w-2 h-2 rounded-full bg-trace-vrm" aria-hidden="true"></span>
+              </div>
+              <span class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-md">48.12 V</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">1,420 W · 14 mVpp</span>
+            </div>
+
+            <div data-diag-trace="ofc" class="diag-card p-gutter-sm rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">OFC OSNR</span>
+                <span class="w-2 h-2 rounded-full bg-trace-ofc" aria-hidden="true"></span>
+              </div>
+              <span class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-md">34.8 dB</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">BER 1.2e-6 · 800G</span>
+            </div>
+
+            <div data-diag-trace="5g" class="diag-card p-gutter-sm rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">5G Tower SNR</span>
+                <span class="w-2 h-2 rounded-full bg-trace-5g" aria-hidden="true"></span>
+              </div>
+              <span class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-md">28.4 dB</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">EVM 2.1% · 28 GHz</span>
+            </div>
+
+            <div data-diag-trace="sat" class="diag-card p-gutter-sm rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs transition-colors duration-state-change ease-state-change">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Sat Link Margin</span>
+                <span class="w-2 h-2 rounded-full bg-trace-sat" aria-hidden="true"></span>
+              </div>
+              <span class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-md">11.6 dB</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Eb/N0 14.2 · Ka</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Schematic Footer Hint -->
+        <div class="px-gutter-md py-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low flex items-center justify-between gap-gutter-md">
+          <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">
+            Select a trace filter or semiconductor block to isolate signal paths.
+          </span>
+          <button id="reset-schematic-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high font-label text-label-sm transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">restart_alt</span>
+            <span data-design-text-token="label-sm">Show All</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL (40% width -> 2 of 5 columns): Video Walkthrough + Engineering Essay -->
+      <aside class="lg:col-span-2 flex flex-col gap-gutter-lg">
+
+        <!-- TOP: Video Walkthrough Player with 2 Tabs -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col overflow-hidden">
+          <!-- Tabs Header -->
+          <div class="p-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="w-full">
+              <div role="tablist" aria-label="Video walkthrough feeds" class="grid grid-cols-2 p-gutter-xs rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant gap-gutter-xs">
+                <button role="tab" id="tab-rack" aria-selected="true" aria-controls="panel-rack" tabindex="0" class="walkthrough-tab px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary font-label text-label-lg transition-colors duration-state-change ease-state-change text-center">
+                  <span data-design-text-token="label-lg">Rack Interior</span>
+                </button>
+                <button role="tab" id="tab-ofc" aria-selected="false" aria-controls="panel-ofc" tabindex="-1" class="walkthrough-tab px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change text-center">
+                  <span data-design-text-token="label-lg">OFC-Tower-Satellite</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Video Viewport Panels -->
+          <div role="tabpanel" id="panel-rack" aria-labelledby="tab-rack" tabindex="0" class="walkthrough-panel relative aspect-video bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBlhkC3axiHK_5IHBrJiDgCaX2XIRtzAWJA88IeF4BrOHP_FZmxSVy8F-KP3fPffMOzXNYzHkSx8rFt28dLbevhZ6bqCfaa6y1ZDgb2LVj1qNiQPQjflFlCTOgdM8dH3XiqtnYvku7Ny1KW2m7T-irTM_Uhwcgqee_VgrPL7PcZ2sGZfujq80sv4_eeznfhmGbbE5ivSPDiQ4Q02XMrBn5ArmpKxOi7RoghDFz04lKuoVLRJkNRAvNoVGCsSA" alt="Data center server rack interior showing optical fiber patch cables and heatsink blades" class="w-full h-full object-cover">
+            <div class="absolute inset-x-0 bottom-0 p-gutter-md bg-light-surface-container-lowest/85 dark:bg-dark-surface-container-lowest/85 border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <button id="play-toggle-rack" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Play Rack Interior walkthrough" class="video-play-btn inline-flex items-center justify-center w-8 h-8 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:opacity-90 transition-opacity duration-state-change ease-state-change shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
+                </button>
+                <div class="min-w-0">
+                  <p class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface truncate" data-design-text-token="label-sm">
+                    42U Blade Chassis &amp; Backplane
+                  </p>
+                  <p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">
+                    <span class="video-time">01:14</span> / 03:40
+                  </p>
+                </div>
+              </div>
+              <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary shrink-0" data-design-text-token="mono-sm">1080P · 60FPS</span>
+            </div>
+          </div>
+
+          <div role="tabpanel" id="panel-ofc" aria-labelledby="tab-ofc" tabindex="0" hidden class="walkthrough-panel relative aspect-video bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDrxGGqwpg2Aqd7HImw9Av5oFhZE3xgGBV-s1e4qlADudkub0CwAzfgYeLKU-Ak01s2fXu4U4CDOHVmnjf6scBvQM-dRiCmE1qynYXiX-k4HVvpS07juBpr5-lv96nVnlBsPqQIjkMnImpdwizvpCnwbHZMC6HD2dn1nawYoMjavdyyrG_-VkQRbVq0aNn58x0OWHj0ZCDK3UV1RzJshS3fTBtEyMILZFV-3rGQPWdVJatkyB0A-hjF9T5K61k-83KjPyc" alt="5G millimeter-wave tower and satellite ground station parabolic dish at dusk" class="w-full h-full object-cover">
+            <div class="absolute inset-x-0 bottom-0 p-gutter-md bg-light-surface-container-lowest/85 dark:bg-dark-surface-container-lowest/85 border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <button id="play-toggle-ofc" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Play OFC-Tower-Satellite walkthrough" class="video-play-btn inline-flex items-center justify-center w-8 h-8 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:opacity-90 transition-opacity duration-state-change ease-state-change shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
+                </button>
+                <div class="min-w-0">
+                  <p class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface truncate" data-design-text-token="label-sm">
+                    OFC Trunk to 5G &amp; Ka-Band Uplink
+                  </p>
+                  <p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">
+                    <span class="video-time">00:48</span> / 04:12
+                  </p>
+                </div>
+              </div>
+              <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary shrink-0" data-design-text-token="mono-sm">1080P · 60FPS</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- BOTTOM: Engineering Essay Card -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="flex-1 p-gutter-lg rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant">
+            <div>
+              <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">
+                Engineering Essay
+              </h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">
+                Semiconductor roles &amp; signal-domain handoffs
+              </p>
+            </div>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">
+              5 BLOCKS
+            </span>
+          </header>
+
+          <ul class="flex flex-col gap-gutter-md" aria-label="Semiconductor block functions">
+            <li data-essay-chip="cpu-gpu" class="essay-item p-gutter-sm rounded-md border border-transparent transition-colors duration-state-change ease-state-change flex items-start gap-gutter-sm">
+              <span class="w-2 h-2 rounded-full bg-trace-vrm mt-2 shrink-0" aria-hidden="true"></span>
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">CPU / GPU</h3>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">U1</span>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                  Executes compute and packet-processing workloads; draws high-current 48V-to-core VRM power and streams data over PCIe Gen5 SerDes lanes.
+                </p>
+              </div>
+            </li>
+
+            <li data-essay-chip="bmc" class="essay-item p-gutter-sm rounded-md border border-transparent transition-colors duration-state-change ease-state-change flex items-start gap-gutter-sm">
+              <span class="w-2 h-2 rounded-full bg-trace-copper mt-2 shrink-0" aria-hidden="true"></span>
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">BMC Controller</h3>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">U2</span>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                  Manages out-of-band rack telemetry, thermal fan curves, and remote power cycling via dedicated 1GbE Copper LAN.
+                </p>
+              </div>
+            </li>
+
+            <li data-essay-chip="dsp" class="essay-item p-gutter-sm rounded-md border border-transparent transition-colors duration-state-change ease-state-change flex items-start gap-gutter-sm">
+              <span class="w-2 h-2 rounded-full bg-trace-ofc mt-2 shrink-0" aria-hidden="true"></span>
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Optical Transceiver DSP</h3>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">U3</span>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                  Converts electrical PAM4 SerDes signals into coherent 800G ZR+ optical wavelengths for metro OFC fiber trunks and RF fronthaul.
+                </p>
+              </div>
+            </li>
+
+            <li data-essay-chip="5g-asic" class="essay-item p-gutter-sm rounded-md border border-transparent transition-colors duration-state-change ease-state-change flex items-start gap-gutter-sm">
+              <span class="w-2 h-2 rounded-full bg-trace-5g mt-2 shrink-0" aria-hidden="true"></span>
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">5G Baseband ASIC</h3>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">U4</span>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                  Processes Layer-1 OFDM modulation and beamforming schedules, linking optical eCPRI backhaul to nearby 28 GHz 5G tower antennas.
+                </p>
+              </div>
+            </li>
+
+            <li data-essay-chip="sat-rf" class="essay-item p-gutter-sm rounded-md border border-transparent transition-colors duration-state-change ease-state-change flex items-start gap-gutter-sm">
+              <span class="w-2 h-2 rounded-full bg-trace-sat mt-2 shrink-0" aria-hidden="true"></span>
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Satellite RF Amplifier</h3>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">U5</span>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                  Drives high-linearity GaN power amplification for Ka-Band orbital uplinks, providing resilient non-terrestrial backhaul failover.
+                </p>
+              </div>
+            </li>
+          </ul>
+        </article>
+
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      // 1. Video Walkthrough Tabs
+      var tabs = document.querySelectorAll('.walkthrough-tab');
+      var panels = document.querySelectorAll('.walkthrough-panel');
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var targetId = tab.getAttribute('aria-controls');
+          tabs.forEach(function (t) {
+            var selected = t === tab;
+            t.setAttribute('aria-selected', selected ? 'true' : 'false');
+            t.setAttribute('tabindex', selected ? '0' : '-1');
+            if (selected) {
+              t.classList.add('bg-light-surface-container-high', 'dark:bg-dark-surface-container-high', 'text-light-primary', 'dark:text-dark-primary');
+              t.classList.remove('text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+            } else {
+              t.classList.remove('bg-light-surface-container-high', 'dark:bg-dark-surface-container-high', 'text-light-primary', 'dark:text-dark-primary');
+              t.classList.add('text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+            }
+          });
+          panels.forEach(function (panel) {
+            if (panel.id === targetId) {
+              panel.removeAttribute('hidden');
+            } else {
+              panel.setAttribute('hidden', '');
+            }
+          });
+        });
+      });
+
+      // 2. Play/Pause Toggle on Video Feeds
+      document.querySelectorAll('.video-play-btn').forEach(function (btn) {
+        var icon = btn.querySelector('.material-symbols-outlined');
+        btn.addEventListener('click', function () {
+          var isPlaying = icon.textContent.trim() === 'pause';
+          icon.textContent = isPlaying ? 'play_arrow' : 'pause';
+        });
+      });
+
+      // 3. Schematic Trace & Chip Filtering
+      var traceGroups = document.querySelectorAll('.trace-path');
+      var chipNodes = document.querySelectorAll('.chip-node');
+      var filterBtns = document.querySelectorAll('.trace-filter-btn');
+      var essayItems = document.querySelectorAll('.essay-item');
+      var diagCards = document.querySelectorAll('.diag-card');
+      var diagScopeLabel = document.getElementById('diag-scope-label');
+      var resetBtn = document.getElementById('reset-schematic-btn');
+      var activeTrace = null;
+      var activeChip = null;
+
+      var traceNames = {
+        vrm: 'VRM POWER',
+        copper: 'COPPER LAN',
+        ofc: 'OFC OPTICAL FIBER',
+        '5g': '5G TOWER LINK',
+        sat: 'SATELLITE RF LINK'
+      };
+      var chipNames = {
+        'cpu-gpu': 'U1 · CPU / GPU',
+        bmc: 'U2 · BMC CONTROLLER',
+        dsp: 'U3 · OPTICAL DSP',
+        '5g-asic': 'U4 · 5G BASEBAND ASIC',
+        'sat-rf': 'U5 · SATELLITE RF AMP'
+      };
+
+      function applyFilter() {
+        var allowedTraces = null;
+        if (activeChip) {
+          var chipEl = document.querySelector('.chip-node[data-chip="' + activeChip + '"]');
+          allowedTraces = chipEl ? chipEl.getAttribute('data-traces').split(',') : [];
+        }
+
+        traceGroups.forEach(function (g) {
+          var t = g.getAttribute('data-trace');
+          if (!activeTrace && !activeChip) {
+            g.style.opacity = '1';
+          } else if (activeTrace) {
+            g.style.opacity = (t === activeTrace) ? '1' : '0.18';
+          } else if (activeChip) {
+            g.style.opacity = (allowedTraces.indexOf(t) !== -1) ? '1' : '0.18';
+          }
+        });
+
+        chipNodes.forEach(function (c) {
+          var id = c.getAttribute('data-chip');
+          var traces = c.getAttribute('data-traces').split(',');
+          if (!activeTrace && !activeChip) {
+            c.style.opacity = '1';
+          } else if (activeChip) {
+            c.style.opacity = (id === activeChip) ? '1' : '0.45';
+          } else if (activeTrace) {
+            c.style.opacity = (traces.indexOf(activeTrace) !== -1) ? '1' : '0.45';
+          }
+        });
+
+        essayItems.forEach(function (item) {
+          var id = item.getAttribute('data-essay-chip');
+          if (activeChip && id === activeChip) {
+            item.classList.add('bg-light-surface-container', 'dark:bg-dark-surface-container', 'border-light-outline-variant', 'dark:border-dark-outline-variant');
+            item.classList.remove('border-transparent');
+          } else {
+            item.classList.remove('bg-light-surface-container', 'dark:bg-dark-surface-container', 'border-light-outline-variant', 'dark:border-dark-outline-variant');
+            item.classList.add('border-transparent');
+          }
+        });
+
+        diagCards.forEach(function (card) {
+          var dt = card.getAttribute('data-diag-trace');
+          var isHighlighted = (!activeTrace && !activeChip) ||
+            (activeTrace && dt === activeTrace) ||
+            (activeChip && allowedTraces && allowedTraces.indexOf(dt) !== -1);
+          card.style.opacity = isHighlighted ? '1' : '0.45';
+          if ((activeTrace || activeChip) && isHighlighted) {
+            card.classList.add('border-light-primary', 'dark:border-dark-primary');
+            card.classList.remove('border-light-outline-variant', 'dark:border-dark-outline-variant');
+          } else {
+            card.classList.remove('border-light-primary', 'dark:border-dark-primary');
+            card.classList.add('border-light-outline-variant', 'dark:border-dark-outline-variant');
+          }
+        });
+
+        if (diagScopeLabel) {
+          if (activeTrace) {
+            diagScopeLabel.textContent = 'SCOPE: ' + (traceNames[activeTrace] || activeTrace.toUpperCase());
+          } else if (activeChip) {
+            diagScopeLabel.textContent = 'SCOPE: ' + (chipNames[activeChip] || activeChip.toUpperCase());
+          } else {
+            diagScopeLabel.textContent = 'SCOPE: ALL DOMAINS';
+          }
+        }
+
+        filterBtns.forEach(function (btn) {
+          var isMatch = btn.getAttribute('data-trace-filter') === activeTrace;
+          btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+          if (isMatch) {
+            btn.classList.add('border-light-primary', 'dark:border-dark-primary', 'bg-light-surface-container-high', 'dark:bg-dark-surface-container-high');
+          } else {
+            btn.classList.remove('border-light-primary', 'dark:border-dark-primary', 'bg-light-surface-container-high', 'dark:bg-dark-surface-container-high');
+          }
+        });
+      }
+
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var trace = btn.getAttribute('data-trace-filter');
+          activeChip = null;
+          activeTrace = (activeTrace === trace) ? null : trace;
+          applyFilter();
+        });
+      });
+
+      chipNodes.forEach(function (node) {
+        node.addEventListener('click', function () {
+          var id = node.getAttribute('data-chip');
+          activeTrace = null;
+          activeChip = (activeChip === id) ? null : id;
+          applyFilter();
+        });
+      });
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function () {
+          activeTrace = null;
+          activeChip = null;
+          applyFilter();
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,798 @@
+यहाँ आपका पूरा, क्लीन और 100% वर्किंग index.html कोड तैयार है। इसे चलाने के लिए आपको न तो किसी लोकल सर्वर की जरूरत है और न ही किसी बाहरी सॉफ्टवेयर की—आप इसे सीधे कॉपी करके सेव कर सकते हैं और तुरंत अपने ब्राउज़र या GitHub Pages पर चला सकते हैं।
+
+इस ऐप की खासियतें:
+
+• इंटरैक्टिव इलेक्ट्रॉनिक सर्किट (Left Panel): सभी 6 मुख्य सेमीकंडक्टर मॉड्यूल (VRM Power IC, BMC Controller, Host CPU/GPU, Optical DSP, 5G Tower Baseband/RF PA, और Satellite RF Amplifier) और उनकी कलर-कोडेड सर्किट लाइन्स क्लिकेबल हैं। किसी भी चिप पर क्लिक करते ही उसकी सर्किट लाइन चमकने लगेगी।
+• ड्रोन वीडियो प्लेयर + लोकल अपलोडर (Right Top): यह अपने आप rack_to_tower.mp4 को लोड करेगा, और साथ ही इसमें "Load Video (.mp4)" का बटन भी दिया गया है—ताकि आप बिना कोड बदले अपने कंप्यूटर/मोबाइल से कोई भी वीडियो चुनकर तुरंत डेमो दिखा सकें।
+• 3 भाषाओं में इंजीनियरिंग एस्से (Right Bottom): ऊपर दिए गए English / हिंदी / ଓଡ଼ିଆ बटन से आप इंटरव्यू के दौरान किसी भी भाषा में हर सेमीकंडक्टर का काम समझा सकते हैं।
+
+index.html का पूरा कोड (नीचे से Copy करें)
+
+html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Center Rack-to-Edge Interactive Walkthrough</title>
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --panel-bg: #111827;
+      --border-color: #1f2937;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #38bdf8;
+      --c-vrm: #ef4444;
+      --c-bmc: #f97316;
+      --c-cpu: #a855f7;
+      --c-lan: #22c55e;
+      --c-ofc: #3b82f6;
+      --c-5g: #06b6d4;
+      --c-sat: #eab308;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background: #0f172a;
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      background: #22c55e;
+      border-radius: 50%;
+      box-shadow: 0 0 10px #22c55e;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .brand span {
+      font-size: 0.78rem;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .lang-switcher {
+      display: flex;
+      background: #1e293b;
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      color: #090d16;
+      font-weight: 600;
+    }
+
+    /* Main Grid */
+    main {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+      padding: 18px 24px;
+      flex: 1;
+    }
+
+    @media (max-width: 1024px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .card-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* SVG Circuit Schematic */
+    .circuit-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #0b1120;
+      border-radius: 8px;
+      border: 1px solid #1e293b;
+      padding: 12px;
+      position: relative;
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      max-height: 490px;
+    }
+
+    .trace {
+      fill: none;
+      stroke-width: 3;
+      stroke-linecap: round;
+      opacity: 0.45;
+      transition: all 0.3s ease;
+    }
+
+    .trace.active-trace {
+      opacity: 1;
+      stroke-width: 4.5;
+      stroke-dasharray: 10 6;
+      animation: flowDash 1s linear infinite;
+    }
+
+    @keyframes flowDash {
+      to {
+        stroke-dashoffset: -16;
+      }
+    }
+
+    .chip-node {
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .chip-node:hover rect.chip-box {
+      stroke-width: 2.5;
+      filter: brightness(1.2);
+    }
+
+    .chip-node.selected rect.chip-box {
+      stroke-width: 3;
+      fill: #1e293b;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #1e293b;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-line {
+      width: 16px;
+      height: 3px;
+      border-radius: 2px;
+    }
+
+    /* Right Column: Video + Essay */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .video-box {
+      position: relative;
+      width: 100%;
+      background: #030712;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .video-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      background: radial-gradient(circle at center, #111827 0%, #030712 100%);
+      color: var(--text-muted);
+      gap: 10px;
+    }
+
+    .video-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chapter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-sm:hover {
+      background: #334155;
+      border-color: var(--accent);
+    }
+
+    .btn-upload {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Engineering Essay Panel */
+    .essay-card {
+      flex: 1;
+    }
+
+    .essay-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .essay-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #ffffff;
+    }
+
+    .essay-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .essay-list li {
+      background: #0b1120;
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: #d1d5db;
+    }
+
+    .essay-list li strong {
+      color: #ffffff;
+      display: block;
+      margin-bottom: 2px;
+      font-size: 0.82rem;
+    }
+
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .metric-box {
+      background: #0b1120;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid #1e293b;
+    }
+
+    .metric-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .metric-val {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="status-dot"></div>
+      <h1>Data Center Rack-to-Edge Walkthrough</h1>
+      <span>42U Rack • OFC • 5G • Satellite</span>
+    </div>
+    <div class="lang-switcher">
+      <button class="lang-btn active" onclick="setLang('en', this)">English</button>
+      <button class="lang-btn" onclick="setLang('hi', this)">हिंदी</button>
+      <button class="lang-btn" onclick="setLang('or', this)">ଓଡ଼ିଆ</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- LEFT: Interactive Semiconductor Circuit Diagram -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Semiconductor & Telecom Circuit Architecture</span>
+        <span class="card-sub">Click any chip to inspect circuit & essay</span>
+      </div>
+
+      <div class="circuit-wrapper">
+        <svg viewBox="0 0 700 470" xmlns="http://w3.org">
+          <!-- Zones -->
+          <rect x="15" y="15" width="415" height="440" rx="10" fill="none" stroke="#1e293b" stroke-dasharray="5 5" />
+          <text x="28" y="36" fill="#64748b" font-size="11" font-weight="600">INSIDE 42U SERVER RACK (BOARD LEVEL)</text>
+
+          <rect x="450" y="15" width="235" height="440" rx="10" fill="none" stroke="#1e293b" stroke-dasharray="5 5" />
+          <text x="462" y="36" fill="#64748b" font-size="11" font-weight="600">EXTERNAL EDGE & SPACE LINKS</text>
+
+          <!-- Circuit Traces -->
+          <!-- 1. VRM Power Trace (Red) -->
+          <path id="trace-vrm" class="trace" stroke="#ef4444" d="M 115 115 L 115 195 L 235 195" />
+          <path id="trace-vrm-2" class="trace" stroke="#ef4444" d="M 115 155 L 115 340 L 235 340" />
+
+          <!-- 2. BMC Control Trace (Orange) -->
+          <path id="trace-bmc" class="trace" stroke="#f97316" d="M 115 315 L 185 315 L 185 245 L 235 245" />
+
+          <!-- 3. CPU/GPU High-Speed Bus (Purple) -->
+          <path id="trace-cpu" class="trace" stroke="#a855f7" d="M 320 265 L 320 315" />
+
+          <!-- 4. Copper LAN to Optical DSP (Green) -->
+          <path id="trace-lan" class="trace" stroke="#22c55e" d="M 395 225 L 420 225 L 420 365 L 395 365" />
+
+Use code with caution.
+VRM Power
+BMC Control
+PCIe/NVLink
+Copper LAN
+OFC ➔ 5G Tower
+Router ➔ Satellite
+
+Drone Walkthrough Video
+Rack ➔ OFC ➔ 5G Tower & Satellite
+Drone Walkthrough Video Ready
+
+Place rack_to_tower.mp4 in this folder or click "Load Video (.mp4)" below to preview your Google Flow clip live.
+
+
+0:00 Rack Silicon
+0:03 LAN ➔ OFC
+0:06 5G Tower
+Load Video (.mp4)
+Engineering Essay & Chip Function
+Module: Optical DSP & PHY
+LAN-to-OFC Conversion
+
+Ethernet PHY & Optical Transceiver DSP
+Signal Medium
+Copper ➔ Fiber Light
+
+
+Data Bandwidth
+400 Gbps / Lane
+
+
+Edge Latency
+< 1.2 ms
+
+
+
+let currentLang = 'en';
+let currentModule = 'optical';
+const videoEl = document.getElementById('walkthroughVideo');
+const fallbackEl = document.getElementById('videoFallback');
+videoEl.addEventListener('loadeddata', () => {
+fallbackEl.style.display = 'none';
+});
+videoEl.addEventListener('error', () => {
+fallbackEl.style.display = 'flex';
+}, true);
+function loadLocalVideo(event) {
+const file = event.target.files[0];
+if (!file) return;
+const url = URL.createObjectURL(file);
+videoEl.src = url;
+fallbackEl.style.display = 'none';
+videoEl.play();
+}
+function jumpVideo(seconds, moduleKey) {
+selectModule(moduleKey);
+if (videoEl.readyState >= 1) {
+videoEl.currentTime = seconds;
+videoEl.play();
+}
+}
+const engineeringData = {
+vrm: {
+color: '#ef4444',
+badgeBg: 'rgba(239, 68, 68, 0.2)',
+badgeColor: '#fca5a5',
+traces: ['trace-vrm', 'trace-vrm-2'],
+medium: '48V DC Busbar',
+speed: '98.4% Efficiency',
+latency: '10 µs Transient',
+en: {
+tag: 'Module: VRM & GaN Power ICs',
+badge: 'Power Delivery Circuit',
+title: 'Voltage Regulator Module (VRM) & GaN MOSFETs',
+points: [
+['What it does:', 'Steps down high-voltage 48V/12V rack power into ultra-clean 0.8V–1.2V DC required by CPUs and AI GPUs.'],
+['Circuit Path:', 'Red power traces run directly from the rack Power Supply Unit (PSU) through Gallium Nitride (GaN) power stages into the processor core.'],
+['Why it matters:', 'Prevents voltage drops under heavy AI workloads and minimizes heat waste inside dense 42U racks.']
+]
+},
+hi: {
+tag: 'मॉड्यूल: VRM और GaN पावर IC',
+badge: 'पावर सप्लाई सर्किट',
+title: 'वोल्टेज रेगुलेटर मॉड्यूल (VRM) और GaN चिप्स',
+points: [
+['मुख्य काम:', 'यह रैक की हाई-वोल्टेज (48V/12V) बिजली को कम करके CPU और GPU के लायक सटीक वोल्टेज (0.8V–1.2V) में बदलता है।'],
+['सर्किट लाइन:', 'लाल रंग की पावर लाइन PSU से निकलकर सीधे GaN MOSFET चिप्स के जरिए प्रोसेसर तक पहुँचती है।'],
+['महत्व:', 'भारी AI लोड के समय भी वोल्टेज गिरने नहीं देता और रैक के अंदर गर्मी को कम रखता है।']
+]
+},
+or: {
+tag: 'ମଡ୍ୟୁଲ୍: VRM ଏବଂ GaN ପାୱାର୍ IC',
+badge: 'ପାୱାର୍ ଡେଲିଭରି ସର୍କିଟ୍',
+title: 'ଭୋଲ୍ଟେଜ୍ ରେଗୁଲେଟର୍ ମଡ୍ୟୁଲ୍ (VRM) ଏବଂ GaN ଚିପ୍ସ',
+points: [
+['ମୁଖ୍ୟ କାମ:', 'ଏହା ର୍ୟାକ୍ ର ହାଇ-ଭୋଲ୍ଟେଜ୍ (48V/12V) ବିଦ୍ୟୁତ୍ କୁ କମ୍ କରି CPU ଏବଂ GPU ପାଇଁ ସଠିକ୍ ଭୋଲ୍ଟେଜ୍ (0.8V–1.2V) ରେ ପରିଣତ କରେ।'],
+['ସର୍କିଟ୍ ଲାଇନ୍:', 'ଲାଲ୍ ରଙ୍ଗର ପାୱାର୍ ଲାଇନ୍ PSU ରୁ ବାହାରି ସିଧାସଳଖ GaN MOSFET ଚିପ୍ସ ଦେଇ ପ୍ରୋସେସର୍ କୁ ଯାଏ।'],
+['ଗୁରୁତ୍ୱ:', 'ଅଧିକ AI ଲୋଡ୍ ସମୟରେ ମଧ୍ୟ ଭୋଲ୍ଟେଜ୍ ସ୍ଥିର ରଖେ ଏବଂ ଗରମ କମ୍ କରେ।']
+]
+}
+},
+bmc: {
+color: '#f97316',
+badgeBg: 'rgba(249, 115, 22, 0.2)',
+badgeColor: '#fdba74',
+traces: ['trace-bmc'],
+medium: 'I2C / SMBus Control',
+speed: '24/7 Out-of-Band',
+latency: 'Real-Time Thermal',
+en: {
+tag: 'Module: BMC Controller',
+badge: 'Rack Health & Cooling',
+title: 'Baseboard Management Controller (BMC Chip)',
+points: [
+['What it does:', 'Acts as an independent watchdog microcontroller that monitors rack temperature, fan RPM, and voltage even when the main OS is off.'],
+['Circuit Path:', 'Orange I2C/SMBus telemetry traces link thermal sensors across the server blade to the cooling fan controllers.'],
+['Why it matters:', 'Automatically ramps up cold-aisle airflow before any chip can overheat or shut down.']
+]
+},
+hi: {
+tag: 'मॉड्यूल: BMC कंट्रोलर चिप',
+badge: 'थर्मल और कूलिंग कंट्रोल',
+title: 'बेसबोर्ड मैनेजमेंट कंट्रोलर (BMC Chip)',
+points: [
+['मुख्य काम:', 'यह सर्वर का स्वतंत्र चौकीदार चिप है जो मेन CPU बंद होने पर भी रैक का तापमान, पंखों की स्पीड और वोल्टेज मॉनिटर करता है।'],
+['सर्किट लाइन:', 'नारंगी रंग की I2C/SMBus लाइनें थर्मल सेंसर्स को कूलिंग फैन कंट्रोलर से जोड़ती हैं।'],
+['महत्व:', 'किसी भी चिप के ज्यादा गर्म होने से पहले ही कूलिंग एयरफ्लो को तेज़ कर देता है।']
+]
+},
+or: {
+tag: 'ମଡ୍ୟୁଲ୍: BMC କଣ୍ଟ୍ରୋଲର୍ ଚିପ୍',
+badge: 'ଥର୍ମାଲ୍ ଏବଂ କୁଲିଂ କଣ୍ଟ୍ରୋଲ୍',
+title: 'ବେସବୋର୍ଡ ମ୍ୟାନେଜମେଣ୍ଟ କଣ୍ଟ୍ରୋଲର୍ (BMC Chip)',
+points: [
+['ମୁଖ୍ୟ କାମ:', 'ଏହା ସର୍ଭରର ସ୍ୱତନ୍ତ୍ର ଜଗୁଆଳି ଚିପ୍ ଯାହା ମୁଖ୍ୟ CPU ବନ୍ଦ ଥିଲେ ମଧ୍ୟ ର୍ୟାକ୍ ର ତାପମାତ୍ରା ଏବଂ ଫ୍ୟାନ୍ ସ୍ପିଡ୍ ନିୟନ୍ତ୍ରଣ କରେ।'],
+['ସର୍କିଟ୍ ଲାଇନ୍:', 'କମଳା ରଙ୍ଗର I2C/SMBus ଲାଇନ୍ ଥର୍ମାଲ୍ ସେନ୍ସର୍ ଗୁଡ଼ିକୁ କୁଲିଂ ଫ୍ୟାନ୍ କଣ୍ଟ୍ରୋଲର୍ ସହିତ ଯୋଡ଼େ।'],
+['ଗୁରୁତ୍ୱ:', 'ଚିପ୍ ଅଧିକ ଗରମ ହେବା ପୂର୍ବରୁ ଥଣ୍ଡା ପବନ (Airflow) କୁ ବଢ଼ାଇଦିଏ।']
+]
+}
+},
+cpu: {
+color: '#a855f7',
+badgeBg: 'rgba(168, 85, 247, 0.2)',
+badgeColor: '#d8b4fe',
+traces: ['trace-cpu'],
+medium: 'PCIe Gen5 / NVLink',
+speed: '128 GB/s Duplex',
+latency: '< 50 ns Interconnect',
+en: {
+tag: 'Module: Host CPU & AI GPUs',
+badge: 'Core Compute Silicon',
+title: 'Host CPU & Parallel AI Accelerator GPUs',
+points: [
+['What it does:', 'Executes cloud virtualization, database queries, and parallel AI neural network calculations inside the server chassis.'],
+['Circuit Path:', 'Purple high-frequency PCIe Gen5 and NVLink traces move massive datasets between the CPU, RAM, and GPU memory.'],
+['Why it matters:', 'Forms the computational brain of the data center before processed data is handed over to the network switch.']
+]
+},
+hi: {
+tag: 'मॉड्यूल: Host CPU और AI GPU',
+badge: 'मेन कंप्यूटिंग सिलिकॉन',
+title: 'होस्ट CPU और AI एक्सेलेरेटर GPUs',
+points: [
+['मुख्य काम:', 'सर्वर के अंदर क्लाउड कंप्यूटिंग, डेटाबेस और AI कैलकुलेशन का असली काम इन्हीं सिलिकॉन चिप्स पर होता है।'],
+['सर्किट लाइन:', 'बैंगनी रंग की हाई-स्पीड PCIe Gen5 और NVLink बस लाइन्स CPU और GPU के बीच तेज़ी से डेटा ट्रांसफर करती हैं।'],
+['महत्व:', 'यह डेटा सेंटर का मुख्य दिमाग है, जहाँ डेटा प्रोसेस होकर नेटवर्क स्विच में जाने के लिए तैयार होता है।']
+]
+},
+or: {
+tag: 'ମଡ୍ୟୁଲ୍: Host CPU ଏବଂ AI GPU',
+badge: 'କୋର୍ କମ୍ପ୍ୟୁଟ୍ ସିଲିକନ୍',
+title: 'ହୋଷ୍ଟ CPU ଏବଂ AI ଆକ୍ସିଲେରେଟର୍ GPUs',
+points: [
+['ମୁଖ୍ୟ କାମ:', 'ସର୍ଭର ଭିତରେ କ୍ଲାଉଡ୍ କମ୍ପ୍ୟୁଟିଂ, ଡାଟାବେସ୍ ଏବଂ AI କ୍ୟାଲକୁଲେସନ୍ ର ଅସଲି କାମ ଏହି ଚିପ୍ସରେ ହୁଏ।'],
+['ସର୍କିଟ୍ ଲାଇନ୍:', 'ବାଇଗଣୀ ରଙ୍ଗର PCIe Gen5 ଏବଂ NVLink ଲାଇନ୍ CPU ଓ GPU ମଧ୍ୟରେ ଦ୍ରୁତ ଡାଟା ଆଦାନପ୍ରଦାନ କରେ।'],
+['ଗୁରୁତ୍ୱ:', 'ଏହା ଡାଟା ସେଣ୍ଟରର ମୁଖ୍ୟ ମସ୍ତିଷ୍କ, ଯେଉଁଠାରେ ଡାଟା ପ୍ରୋସେସ୍ ହୋଇ ନେଟୱର୍କକୁ ପଠାଯାଏ।']
+]
+}
+},
+optical: {
+color: '#3b82f6',
+badgeBg: 'rgba(59, 130, 246, 0.2)',
+badgeColor: '#93c5fd',
+traces: ['trace-lan'],
+medium: 'Copper LAN ➔ OFC Light',
+speed: '400G / 800G QSFP',
+latency: '0.2 µs Conversion',
+en: {
+tag: 'Module: Optical DSP & PHY',
+badge: 'LAN-to-OFC Bridge',
+title: 'Ethernet PHY & Optical Transceiver DSP',
+points: [
+['What it does:', 'Converts electrical 0s and 1s arriving over short copper LAN cables into high-speed laser light pulses for Optical Fiber Cables (OFC).'],
+['Circuit Path:', 'Green copper LAN lines enter the Top-of-Rack switch, where the Optical DSP and laser diode send blue light beams into the OFC trunk.'],
+['Why it matters:', 'Copper loses signal over long distances, whereas OFC light carries terabits of data cleanly out of the building.']
+]
+},
+hi: {
+tag: 'मॉड्यूल: Optical DSP और PHY',
+badge: 'LAN से OFC कन्वर्जन',
+title: 'ईथरनेट PHY और ऑप्टिकल ट्रांसीवर DSP चिप',
+points: [
+['मुख्य काम:', 'सर्वर से कॉपर LAN केबल के जरिए आने वाले बिजली के सिग्नल (Electrical Signals) को लेजर लाइट पल्स में बदलकर OFC केबल में भेजना।'],
+['सर्किट लाइन:', 'हरी कॉपर LAN लाइन Top-of-Rack स्विच में जाती है, जहाँ Optical DSP चिप उसे नीली ऑप्टिकल फाइबर लाइट में बदल देती है।'],
+['महत्व:', 'कॉपर वायर में सिग्नल दूर तक नहीं जा सकता, इसलिए OFC फाइबर लाइट के जरिए डेटा बिना रुकावट बिल्डिंग से बाहर भेजा जाता है।']
+]
+},
+or: {
+tag: 'ମଡ୍ୟୁଲ୍: Optical DSP ଏବଂ PHY',
+badge: 'LAN ରୁ OFC ରୂପାନ୍ତର',
+title: 'ଇଥରନେଟ୍ PHY ଏବଂ ଅପ୍ଟିକାଲ୍ ଟ୍ରାନ୍ସିଭର୍ DSP ଚିପ୍',
+points: [
+['ମୁଖ୍ୟ କାମ:', 'ତମ୍ବା LAN କେବୁଲ୍ ଦେଇ ଆସୁଥିବା ଇଲେକ୍ଟ୍ରିକାଲ୍ ସିଗ୍ନାଲ୍ କୁ ଲେଜର ଆଲୋକ ତରଙ୍ଗ (Optical Light) ରେ ପରିଣତ କରି OFC କେବୁଲ୍ କୁ ପଠାଏ।'],
+['ସର୍କିଟ୍ ଲାଇନ୍:', 'ସବୁଜ LAN ଲାଇନ୍ Top-of-Rack ସ୍ୱିଚ୍ କୁ ଯାଏ ଏବଂ Optical DSP ଚିପ୍ ଏହାକୁ ନୀଳ OFC ଆଲୋକରେ ବଦଳାଇଦିଏ।'],
+['ଗୁରୁତ୍ୱ:', 'ତମ୍ବା ତାରରେ ସିଗ୍ନାଲ୍ ଦୂରକୁ ଯାଇପାରେ ନାହିଁ, ତେଣୁ OFC ଆଲୋକ ମାଧ୍ୟମରେ ଡାଟା ବିନା ବାଧାରେ ବାହାରକୁ ପଠାଯାଏ।']
+]
+}
+},
+tower: {
+color: '#06b6d4',
+badgeBg: 'rgba(6, 182, 212, 0.2)',
+badgeColor: '#67e8f9',
+traces: ['trace-5g'],
+medium: 'OFC Fronthaul ➔ 5G RF',
+speed: '10 Gbps Sub-6/mmWave',
+latency: '< 1 ms Edge MEC',
+en: {
+tag: 'Module: Nearby 5G Mobile Tower',
+badge: 'Cloud-to-Edge Telecom',
+title: 'Direct OFC Link to Adjacent 5G Base Station',
+points: [
+['What it does:', 'Connects the data center Optical Distribution Frame (ODF) directly to a nearby 5G tower Baseband Unit (BBU) and GaN RF Power Amplifier.'],
+['Circuit Path:', 'Cyan OFC fronthaul lines carry light pulses underground straight into the tower, radiating 5G wireless signals to smartphones.'],
+['Why it matters:', 'Enables Multi-Access Edge Computing (MEC)—delivering ultra-low latency for live AI, autonomous vehicles, and mobile users.']
+]
+},
+hi: {
+tag: 'मॉड्यूल: पास का 5G मोबाइल टावर',
+badge: 'OFC से 5G टेलीकॉम लिंक',
+title: 'डेटा सेंटर OFC से सीधे जुड़े 5G मोबाइल टावर का सिस्टम',
+points: [
+['मुख्य काम:', 'डेटा सेंटर के OFC केबल को सीधे पास के 5G मोबाइल टावर के Baseband ASIC और GaN RF एम्पलीफायर से जोड़ना।'],
+['सर्किट लाइन:', 'आसमानी (Cyan) रंग की अंडरग्राउंड OFC लाइन डेटा सेंटर से निकलकर सीधे टावर तक जाती है और 5G रेडियो तरंगें छोड़ती है।'],
+['महत्व:', 'इससे मोबाइल यूजर्स और स्मार्ट डिवाइसेज को मिलीसेकंड से भी कम समय (Ultra-Low Latency) में सीधे डेटा सेंटर से इंटरनेट मिलता है।']
+]
+},
+or: {
+tag: 'ମଡ୍ୟୁଲ୍: ନିକଟସ୍ଥ 5G ମୋବାଇଲ୍ ଟାୱାର୍',
+badge: 'OFC ରୁ 5G ଟେଲିକମ୍ ଲିଙ୍କ୍',
+title: 'ଡାଟା ସେଣ୍ଟର OFC ସହିତ ସିଧାସଳଖ ସଂଯୁକ୍ତ 5G ମୋବାଇଲ୍ ଟାୱାର୍',
+points: [
+['ମୁଖ୍ୟ କାମ:', 'ଡାଟା ସେଣ୍ଟରର OFC କେବୁଲ୍ କୁ ସିଧାସଳଖ ପାଖରେ ଥିବା 5G ଟାୱାର୍ର Baseband ASIC ଏବଂ GaN RF ଆମ୍ପ୍ଲିଫାୟର୍ ସହିତ ଯୋଡ଼େ।'],
+['ସର୍କିଟ୍ ଲାଇନ୍:', 'ଆକାଶୀ (Cyan) ରଙ୍ଗର ଅଣ୍ଡରଗ୍ରାଉଣ୍ଡ OFC ଲାଇନ୍ ଟାୱାର୍ ଭିତରକୁ ଯାଇ ମୋବାଇଲ୍ ଫୋନ୍ ପାଇଁ 5G ତରଙ୍ଗ ପ୍ରସାରଣ କରେ।'],
+['ଗୁରୁତ୍ୱ:', 'ଏହାଦ୍ୱାରା ମୋବାଇଲ୍ ୟୁଜର୍ ମାନଙ୍କୁ ଅତି କମ୍ ସମୟରେ (Ultra-Low Latency) ସିଧାସଳଖ ଡାଟା ସେଣ୍ଟରରୁ ସ୍ପିଡ୍ ମିଳିଥାଏ।']
+]
+}
+},
+sat: {
+color: '#eab308',
+badgeBg: 'rgba(234, 179, 8, 0.2)',
+badgeColor: '#fde047',
+traces: ['trace-sat'],
+medium: 'Ka/Ku-Band Satellite RF',
+speed: '2.5 Gbps Failover',
+latency: '25 ms LEO Orbit',
+en: {
+tag: 'Module: Satellite RF Link',
+badge: 'Space Redundancy Backup',
+title: 'Core Router to Satellite Modem & Roof Dish',
+points: [
+['What it does:', 'Converts digital packets from the Core Router into high-frequency RF signals beamed to Low-Earth Orbit (LEO) satellites.'],
+['Circuit Path:', 'Gold circuit lines connect the router to the Satellite Modem, RF Transceiver IC, and rooftop phased-array antenna.'],
+['Why it matters:', 'Guarantees 100% uptime—if an underground or undersea fiber cable is ever cut, the data center stays connected via space.']
+]
+},
+hi: {
+tag: 'मॉड्यूल: सैटेलाइट RF बैकअप लिंक',
+badge: 'स्पेस रेडंडेंसी सिस्टम',
+title: 'कोर राउटर से सैटेलाइट मॉडेम और रूफटॉप डिश कनेक्शन',
+points: [
+['मुख्य काम:', 'कोर राउटर से आने वाले डेटा पैकेट्स को सैटेलाइट मॉडेम और RF चिप के जरिए रेडियो तरंगों में बदलकर अंतरिक्ष के सैटेलाइट तक भेजना।'],
+['सर्किट लाइन:', 'सुनहरी (Gold) लाइन राउटर को सैटेलाइट मॉडेम और छत पर लगे एंटीना डिश से जोड़ती है।'],
+['महत्व:', 'अगर कभी जमीन या समुद्र के नीचे की OFC केबल कट भी जाए, तब भी सैटेलाइट के जरिए डेटा सेंटर का संपर्क पूरी दुनिया से बना रहता है।']
+]
+},
+or: {
+tag: 'ମଡ୍ୟୁଲ୍: ସାଟେଲାଇଟ୍ RF ବ୍ୟାକଅପ୍ ଲିଙ୍କ୍',
+badge: 'ସ୍ପେସ୍ ରିଡଣ୍ଡାନ୍ସି ସିଷ୍ଟମ୍',
+title: 'କୋର୍ ରାଉଟର୍ ରୁ ସାଟେଲାଇଟ୍ ମୋଡେମ୍ ଏବଂ ଡିସ୍ କନେକ୍ସନ୍',
+points: [
+['ମୁଖ୍ୟ କାମ:', 'କୋର୍ ରାଉଟର୍ ରୁ ଆସୁଥିବା ଡାଟା ପ୍ୟାକେଟ୍ କୁ ସାଟେଲାଇଟ୍ ମୋଡେମ୍ ଏବଂ RF ଚିପ୍ ସାହାଯ୍ୟରେ ରେଡିଓ ତରଙ୍ଗରେ ବଦଳାଇ ସାଟେଲାଇଟ୍ କୁ ପଠାଏ।'],
+['ସର୍କିଟ୍ ଲାଇନ୍:', 'ସୁନେଲି (Gold) ଲାଇନ୍ ରାଉଟର୍ କୁ ସାଟେଲାଇଟ୍ ମୋଡେମ୍ ଏବଂ ଛାତ ଉପରେ ଥିବା ଆଣ୍ଟେନା ସହିତ ଯୋଡ଼େ।'],
+['ଗୁରୁତ୍ୱ:', 'ଯଦି କେବେ ମାଟି ତଳ OFC କେବୁଲ୍ କଟିଯାଏ, ତେବେ ସାଟେଲାଇଟ୍ ମାଧ୍ୟମରେ ଡାଟା ସେଣ୍ଟର ସବୁବେଳେ ଅନ୍‌ଲାଇନ୍ ରହିଥାଏ।']
+]
+}
+}
+};
+function selectModule(key) {
+currentModule = key;
+const mod = engineeringData[key];
+const content = mod[currentLang];
+// Update SVG Nodes
+document.querySelectorAll('.chip-node').forEach(n => n.classList.remove('selected'));
+const activeNode = document.getElementById('node-' + key);
+if (activeNode) activeNode.classList.add('selected');
+// Update SVG Traces
+document.querySelectorAll('.trace').forEach(t => t.classList.remove('active-trace'));
+mod.traces.forEach(traceId => {
+const el = document.getElementById(traceId);
+if (el) el.classList.add('active-trace');
+});
+// Update Essay Card
+document.getElementById('activeChipTag').textContent = content.tag;
+const badgeEl = document.getElementById('essayBadge');
+badgeEl.textContent = content.badge;
+badgeEl.style.background = mod.badgeBg;
+badgeEl.style.color = mod.badgeColor;
+document.getElementById('essayTitle').textContent = content.title;
+const listEl = document.getElementById('essayList');
+listEl.innerHTML = '';
+content.points.forEach(pt => {
+const li = document.createElement('li');
+li.style.borderLeftColor = mod.color;
+li.innerHTML = <strong>${pt[0]}</strong>${pt[1]};
+listEl.appendChild(li);
+});
+// Update Telemetry Metrics
+document.getElementById('metricMedium').textContent = mod.medium;
+document.getElementById('metricSpeed').textContent = mod.speed;
+document.getElementById('metricLatency').textContent = mod.latency;
+}
+function setLang(lang, btn) {
+currentLang = lang;
+document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+btn.classList.add('active');
+selectModule(currentModule);
+}
+// Initialize default selection
+selectModule('optical');
+
+
+
+---
+
+### इसे अभी सेव करने और GitHub Pages पर लाइव करने का तरीका:
+1.  अपने कंप्यूटर पर **Notepad** खोलें, ऊपर का पूरा कोड पेस्ट करें और **`index.html`** के नाम से सेव करें (Save as type में *All Files* चुनें)।
+2.  अपने **Google Flow** से बने ड्रोन वीडियो को उसी फोल्डर में **`rack_to_tower.mp4`** नाम से सेव करें (या ऐप खुलने पर दाईं तरफ **"Load Video (.mp4)"** बटन दबाकर कोई भी वीडियो चुन लें)।
+3.  **GitHub** पर अपने रिपॉजिटरी में जाकर `index.html` और `rack_to_tower.mp4` अपलोड करें, और **Settings > Pages** में जाकर **Branch: main** को Save कर दें।
+
+<FollowUp>
+अगर आप चाहें, तो हम आगे यह भी कर सकते हैं:
+* इंटरव्यू में इस ऐप को दिखाने के लिए **60-सेकंड की आसान हिंदी/अंग्रेजी प्रेजेंटेशन स्क्रिप्ट** तैयार करें
+* या अगर आप **GitHub Pages** पर अपलोड करते समय किसी स्टेप पर अटकें, तो मुझे बताएं—मैं तुरंत गाइड करूँगा
+</FollowUp>

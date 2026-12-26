@@ -1,0 +1,6 @@
+{
+  "name": "Data Center Rack-to-Edge Interactive Walkthrough",
+  "description": "Interactive enterprise walkthrough of data center rack semiconductors, optical fiber conversion, 5G fronthaul, and satellite failover links with multilingual engineering essays.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
