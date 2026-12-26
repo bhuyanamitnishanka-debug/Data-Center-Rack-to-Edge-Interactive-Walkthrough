@@ -56,7 +56,7 @@ export function Rack3DCockpit() {
   poly([[.88,0,-.58],[.88,0,.58],[.88,2.22,.58],[.88,2.22,-.58]],'#0b1727','#52657c');
   poly([[-.88,2.22,-.58],[.88,2.22,-.58],[.88,2.22,.58],[-.88,2.22,.58]],'#263c53','#64748b');
   poly([[-.78,.06,-.595],[.78,.06,-.595],[.78,2.16,-.595],[-.78,2.16,-.595]],'#0a1524','#34465b');
-  for(let i=0;i<42;i++){const y=.08+i*(2/42),a=project(-.82,y,-.61),b=project(-.76,y,-.61);ctx.strokeStyle='#64748b';ctx.globalAlpha=.35;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.globalAlpha=1;}
+  for(let i=0;i<42;i++){const y=.08+i*(2/42),a=project(-.82,y,-.61),b=project(-.76,y,-.61);ctx.strokeStyle='#64748b';ctx.globalAlpha=.35;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.globalAlpha=1;const label=project(-.91,y+.012,-.62);ctx.fillStyle='#94a3b8';ctx.font='8px ui-monospace';ctx.fillText(String(42-i).padStart(2,'0'),label.x-8,label.y+2);}
   const hitBoxes:{id:string;x:number;y:number;w:number;h:number}[]=[];
   if(mode==='server'&&SERVER_IDS.has(selectedId)){
    const x0=cx-scale*.72,y0=cy-scale*1.72,w=scale*1.42,h=scale*1.12;
@@ -71,7 +71,7 @@ export function Rack3DCockpit() {
     poly([[-.72,yBottom,-.605],[.72,yBottom,-.605],[.72,yTop,-.605],[-.72,yTop,-.605]],active?item.color:item.color+'bb',active?'#f8fafc':'#24384d');
     const left=project(-.62,yTop-.018,-.615),right=project(.62,yBottom+.018,-.615);
     ctx.fillStyle='rgba(3,10,20,.58)';ctx.fillRect(left.x,left.y,Math.max(2,right.x-left.x),Math.max(2,right.y-left.y));
-    for(let n=0;n<7;n++){const led=project(-.54+n*.17,(yTop+yBottom)/2,-.625);ctx.fillStyle=n===0?'#34d399':'#94a3b8';ctx.fillRect(led.x,led.y,3,3);}
+    for(let n=0;n<7;n++){const led=project(-.54+n*.17,(yTop+yBottom)/2,-.625);ctx.fillStyle=n===0?'#34d399':'#94a3b8';ctx.fillRect(led.x,led.y,3,3);}const label=project(-.34,(yTop+yBottom)/2,-.63);ctx.fillStyle='#e2e8f0';ctx.font='bold 8px ui-monospace';ctx.fillText(item.label,label.x,label.y+3,scale*1.05);
     const corners=[project(-.72,yTop,-.605),project(.72,yTop,-.605),project(.72,yBottom,-.605),project(-.72,yBottom,-.605)];
     const minX=Math.min(...corners.map(p=>p.x)),maxX=Math.max(...corners.map(p=>p.x)),minY=Math.min(...corners.map(p=>p.y)),maxY=Math.max(...corners.map(p=>p.y));
     hitBoxes.push({id:item.id,x:minX,y:minY,w:maxX-minX,h:maxY-minY});
