@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
-  Activity, ArrowUpRight, Cable, Cpu, Gauge, Globe2, Languages,
-  Network, RadioTower, Satellite, Server, ShieldCheck, Thermometer, Zap,
+  Activity, ArrowUpRight, Cable, Cpu, Globe2, Languages,
+  Network, RadioTower, Satellite, Server, ShieldCheck, Thermometer,
 } from 'lucide-react';
 import { MODULES, type Language, type ModuleId, type VideoTabId } from './data/circuitData';
 import { CircuitSchematic } from './components/CircuitSchematic';
@@ -18,8 +18,8 @@ const JOURNEY = [
   { label: 'Rack systems', detail: '42U compute', icon: Server, color: '#60A5FA', module: 'cpu' as ModuleId },
   { label: 'Silicon', detail: 'CPU · GPU · power', icon: Cpu, color: '#A78BFA', module: 'vrm' as ModuleId },
   { label: 'Optical transport', detail: '800G fiber', icon: Cable, color: '#34D399', module: 'optical' as ModuleId },
-  { label: '5G edge', detail: 'eCPRI · mmWave', icon: RadioTower, color: '#22D3EE', module: '5g' as ModuleId },
-  { label: 'LEO network', detail: 'Ka-band link', icon: Satellite, color: '#FBBF24', module: 'satellite' as ModuleId },
+  { label: '5G edge', detail: 'eCPRI · mmWave', icon: RadioTower, color: '#22D3EE', module: 'tower' as ModuleId },
+  { label: 'LEO network', detail: 'Ka-band link', icon: Satellite, color: '#FBBF24', module: 'sat' as ModuleId },
 ];
 
 export default function App() {
