@@ -49,10 +49,10 @@ export function Rack3DCockpit() {
  const powerInputKw=itLoad/0.96;
  const powerLossKw=powerInputKw-itLoad;
  const powerResidualKw=Math.abs(powerInputKw-itLoad-powerLossKw);
- const thermalValid=Number.isFinite(thermal.exhaust)&&thermal.cfm>0&&thermal.rise>=0;
+ const thermalValid=fanRpm>=2400&&fanRpm<=12000&&ambient>=16&&ambient<=35&&itLoad>=10&&itLoad<=60&&Number.isFinite(thermal.exhaust)&&thermal.cfm>0&&thermal.rise>=0;
  const validationChecks=[
   {name:'42U allocation',detail:rackLayoutValid?'All 42 U positions assigned once':'Overlapping or unassigned U positions detected',pass:rackLayoutValid},
-  {name:'Thermal calculation',detail:thermalValid?'Positive airflow and finite exhaust estimate':'Check fan and thermal inputs',pass:thermalValid},
+  {name:'Thermal calculation',detail:thermalValid?'Inputs within configured bounds; positive airflow and finite exhaust':'Input outside configured bounds or invalid thermal result',pass:thermalValid},
   {name:'Power balance identity',detail:powerResidualKw<1e-8?'Pinput = PIT + Ploss · residual within tolerance':('Residual '+powerResidualKw.toFixed(6)+' kW'),pass:powerResidualKw<1e-8}
  ];
  const exportScenario=()=>{
@@ -76,9 +76,29 @@ export function Rack3DCockpit() {
   // Cabinet shell: projected front, side and top planes.
   poly([[-.88,0,-.58],[.88,0,-.58],[.88,2.22,-.58],[-.88,2.22,-.58]],'#14263a','#52657c');
   poly([[.88,0,-.58],[.88,0,.58],[.88,2.22,.58],[.88,2.22,-.58]],'#0b1727','#52657c');
+  // Perforated right side panel preserves the familiar industrial cabinet silhouette.
+  for(let row=0;row<18;row++)for(let col=0;col<4;col++){
+   const p=project(.895,.18+row*.108,-.42+col*.28);
+   ctx.fillStyle='rgba(148,163,184,.34)';ctx.beginPath();ctx.arc(p.x,p.y,1.35,0,Math.PI*2);ctx.fill();
+  }
   poly([[-.88,2.22,-.58],[.88,2.22,-.58],[.88,2.22,.58],[-.88,2.22,.58]],'#263c53','#64748b');
   poly([[-.78,.06,-.595],[.78,.06,-.595],[.78,2.16,-.595],[-.78,2.16,-.595]],'#0a1524','#34465b');
   for(let i=0;i<42;i++){const y=.08+i*(2/42),a=project(-.82,y,-.61),b=project(-.76,y,-.61);ctx.strokeStyle='#64748b';ctx.globalAlpha=.35;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.globalAlpha=1;const label=project(-.91,y+.012,-.62);ctx.fillStyle='#94a3b8';ctx.font='8px ui-monospace';ctx.fillText(String(42-i).padStart(2,'0'),label.x-8,label.y+2);}
+  // Front mounting rails, rack screws and vertical 0U PDU side channel.
+  poly([[-1.08,.06,-.63],[-.91,.06,-.63],[-.91,2.16,-.63],[-1.08,2.16,-.63]],'#111c2a','#52657c');
+  for(let i=0;i<42;i++){
+   const yy=.09+i*(2/42);
+   const left=project(-.99,yy,-.645),right=project(-.91,yy,-.645);
+   ctx.fillStyle='#94a3b8';ctx.globalAlpha=.55;ctx.fillRect(left.x,left.y,2,2);ctx.fillRect(right.x,right.y,2,2);ctx.globalAlpha=1;
+  }
+  const pduTop=project(-1.0,1.82,-.65),pduBottom=project(-1.0,.28,-.65);
+  ctx.strokeStyle='#f97316';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(pduTop.x,pduTop.y);ctx.lineTo(pduBottom.x,pduBottom.y);ctx.stroke();
+  ctx.fillStyle='#fdba74';ctx.font='8px ui-monospace';ctx.fillText('0U PDU',pduBottom.x-12,pduBottom.y+13);
+  // Door perimeter rails and twin handles: the equipment face remains visible for inspection.
+  poly([[-.84,.05,-.675],[-.77,.05,-.675],[-.77,2.16,-.675],[-.84,2.16,-.675]],'#26384d','rgba(148,163,184,.45)');
+  poly([[.77,.05,-.675],[.84,.05,-.675],[.84,2.16,-.675],[.77,2.16,-.675]],'#26384d','rgba(148,163,184,.45)');
+  const handleA=project(.72,1.12,-.69),handleB=project(.72,.82,-.69);
+  ctx.strokeStyle='#cbd5e1';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(handleA.x,handleA.y);ctx.lineTo(handleB.x,handleB.y);ctx.stroke();
   const hitBoxes:{id:string;x:number;y:number;w:number;h:number}[]=[];
   if(mode==='server'&&SERVER_IDS.has(selectedId)){
    const x0=cx-scale*.72,y0=cy-scale*1.72,w=scale*1.42,h=scale*1.12;
