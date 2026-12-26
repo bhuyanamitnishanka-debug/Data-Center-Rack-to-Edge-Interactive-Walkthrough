@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
-  Activity, AirVent, AlertTriangle, ArrowDown, ArrowRight, BatteryCharging,
-  Cable, CheckCircle2, Gauge, Network, Power, RadioTower, Server, Shield,
-  Thermometer, Zap,
+  Activity, AirVent, AlertTriangle, ArrowDown, Cable, Network, Power,
+  RadioTower, Server, Shield, Zap,
 } from 'lucide-react';
 
 type RackItem = {
@@ -149,6 +148,7 @@ export function RackSimulationPanel() {
           <div className="rack-selected">
             <span className="rack-selected-dot" style={{background:selected.color}}/>
             <div className="min-w-0 flex-1"><p className="font-mono text-[9px] tracking-widest text-slate-500">U{selected.top}–U{selected.bottom} / {selected.kind.toUpperCase()}</p><p className="truncate text-sm font-semibold text-slate-100">{selected.label}</p><p className="truncate text-[10px] text-slate-500">{selected.detail}</p></div>
+            <div className="hidden text-right sm:block"><p className="font-mono text-[9px] text-slate-500">NAMEPLATE POWER</p><p className="text-xs text-slate-200">{selected.watts.toLocaleString()} W</p></div>
             <ValueTag kind="illustrative">MODEL DATA</ValueTag>
           </div>
           <div className="mt-3 flex flex-wrap gap-3 text-[9px] text-slate-500"><span>42 individual U positions</span><span>•</span><span>19-inch rack envelope</span><span>•</span><span>Equipment layout is illustrative</span></div>
@@ -173,7 +173,7 @@ export function RackSimulationPanel() {
               <div><span>Estimated exhaust</span><strong className={calculations.exhaustC>40?'text-rose-300':'text-cyan-200'}>{calculations.exhaustC.toFixed(1)} <small>°C</small></strong><ValueTag kind="calculated"/></div>
               <div><span>Air temperature rise</span><strong>{calculations.deltaC.toFixed(1)} <small>°C</small></strong><ValueTag kind="calculated"/></div>
             </div>
-            <p className="formula-note">Simplified energy balance: ΔT = Q̇ / (ṁ · Cp). Assumes 1.2 kg/m³ air density and uniform airflow; bypass, recirculation and component hotspots are not resolved.</p>
+            <p className="formula-note">Simplified energy balance: ΔT = Q̇ / (ṁ · Cp), with 96% of IT load treated as heat. Assumes 1.2 kg/m³ air density and uniform airflow; bypass, recirculation and component hotspots are not resolved.</p>
           </article>
 
           <article className="sim-card">
@@ -198,7 +198,7 @@ export function RackSimulationPanel() {
               <div><span>Conversion loss</span><strong>{calculations.lossKw.toFixed(2)} kW</strong></div>
               <div><span>Efficiency</span><strong>{efficiency}%</strong></div>
             </div>
-            <p className="formula-note">Pinput = PIT / η. 48V current = Pinput / 48V. Assumes steady-state DC-equivalent power; excludes UPS transient response, power factor and branch imbalance.</p>
+            <p className="formula-note">Pinput = PIT / η. 48V current = Pinput / 48V. Efficiency is an assumed conversion parameter. Assumes steady-state DC-equivalent power; excludes UPS transient response, power factor and branch imbalance.</p>
           </article>
         </div>
       </div>
