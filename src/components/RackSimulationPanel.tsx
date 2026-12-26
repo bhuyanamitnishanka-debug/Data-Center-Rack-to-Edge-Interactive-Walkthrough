@@ -30,7 +30,7 @@ const RACK_ITEMS: RackItem[] = [
 const U_HEIGHT = 13.7;
 const rackY = (u: number) => 48 + (42 - u) * U_HEIGHT;
 
-function ValueTag({ kind, children }: { kind: 'measured' | 'user-reported' | 'calculated' | 'illustrative'; children: React.ReactNode }) {
+function ValueTag({ kind, children }: { kind: 'measured' | 'user-reported' | 'calculated' | 'illustrative'; children?: React.ReactNode }) {
   return <span className={`value-tag value-tag-${kind}`}>{children ?? kind.toUpperCase()}</span>;
 }
 
