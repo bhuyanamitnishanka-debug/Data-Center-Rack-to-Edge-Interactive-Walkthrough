@@ -165,7 +165,7 @@ export const VIDEO_FEEDS: VideoFeedConfig[] = [
   {
     id: 'rack',
     tabLabel: 'Rack Interior',
-    src: '/assets/aistudio/Data_center_server_rack_walkthrough_15e94933_a16bd222.mp4',
+    src: `${import.meta.env.BASE_URL}assets/aistudio/Data_center_server_rack_walkthrough_15e94933_a16bd222.mp4`,
     title: '42U Blade Chassis & LAN-to-OFC Conversion',
     subtitle: 'Camera zoom through CPU, GPU, copper LAN cables, Top-of-Rack switch, and blue fiber laser pulses',
     specLabel: '4K · 24FPS',
@@ -179,7 +179,7 @@ export const VIDEO_FEEDS: VideoFeedConfig[] = [
   {
     id: 'drone',
     tabLabel: 'OFC-Tower-Satellite',
-    src: '/assets/aistudio/Drone_flying_through_data_center_7fd64848_09076dd8.mp4',
+    src: `${import.meta.env.BASE_URL}assets/aistudio/Drone_flying_through_data_center_7fd64848_09076dd8.mp4`,
     title: 'Drone Flight: Rack Conduit to 5G & LEO Satellite',
     subtitle: 'Continuous flythrough from server aisle optical trays to 5G cell tower and Ka-Band dish uplink',
     specLabel: '4K · 24FPS',

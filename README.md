@@ -1,5 +1,9 @@
 # Data Center Rack-to-Edge Walkthrough
 
+[![Deploy static content to Pages](https://github.com/bhuyanamitnishanka-debug/Data-Center-Rack-to-Edge-Interactive-Walkthrough/actions/workflows/static.yml/badge.svg)](https://github.com/bhuyanamitnishanka-debug/Data-Center-Rack-to-Edge-Interactive-Walkthrough/actions/workflows/static.yml)
+
+**Live GitHub Pages Demo:** [https://bhuyanamitnishanka-debug.github.io/Data-Center-Rack-to-Edge-Interactive-Walkthrough/](https://bhuyanamitnishanka-debug.github.io/Data-Center-Rack-to-Edge-Interactive-Walkthrough/)
+
 A minimalist, single-screen interactive walkthrough explaining how data flows from inside a 42U server rack out to optical fiber trunks, nearby 5G mobile towers, and orbiting LEO satellites.
 
 Designed as a clean, dark-slate 2-panel interface for live engineering demos and portfolio presentations:
@@ -37,6 +41,15 @@ Designed as a clean, dark-slate 2-panel interface for live engineering demos and
 - **5G Tower** — eCPRI fronthaul to 28 GHz macro sector antennas
 - **Satellite RF** — Ka-Band LEO failover uplink
 
+## GitHub Pages Deployment
+
+This repository deploys automatically to GitHub Pages via `.github/workflows/static.yml` whenever commits are pushed to the `main` branch (or triggered manually via **Actions → Deploy static content to Pages → Run workflow**):
+
+1. Ensure **Settings → Pages → Build and deployment → Source** is set to **GitHub Actions**.
+2. Push your code (including `.github/workflows/static.yml` and `public/assets/aistudio/*.mp4`) to `main`.
+3. The workflow runs `npm install` and `npm run build` with relative asset paths (`base: './'` in `vite.config.ts`) and publishes `./dist` to:
+   **https://bhuyanamitnishanka-debug.github.io/Data-Center-Rack-to-Edge-Interactive-Walkthrough/**
+
 ## Tech Stack
 
 - **React 19** + **TypeScript**
@@ -48,11 +61,15 @@ Designed as a clean, dark-slate 2-panel interface for live engineering demos and
 ## Project Structure
 
 ```text
+├── .github/
+│   └── workflows/
+│       └── static.yml                # Automated GitHub Pages build & deploy workflow
 ├── index.html                        # Entry HTML, metadata, and Google Fonts
 ├── metadata.json                     # App name and description metadata
 ├── package.json                      # Dependencies and npm scripts
-├── vite.config.ts                    # Vite & Tailwind v4 configuration
+├── vite.config.ts                    # Vite config (relative base './' for GitHub Pages)
 ├── public/
+│   ├── .nojekyll                     # Disables Jekyll processing on GitHub Pages
 │   └── assets/aistudio/              # Embedded walkthrough MP4 video clips
 └── src/
     ├── main.tsx                      # React root mount
@@ -69,7 +86,7 @@ Designed as a clean, dark-slate 2-panel interface for live engineering demos and
 ## Getting Started
 
 ### Prerequisites
-- Node.js 18+ (or Bun)
+- Node.js 20+ (or Bun)
 
 ### Install & Run Locally
 
