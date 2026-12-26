@@ -184,7 +184,7 @@ export function RackSimulationPanel() {
               <div className="flex items-center justify-between gap-2"><label htmlFor="it-load">IT equipment load</label><strong>{itLoadKw.toFixed(1)} <small>kW</small></strong></div>
               <input id="it-load" type="range" min="5" max="80" step=".5" value={itLoadKw} onChange={(e)=>{setItLoadKw(Number(e.target.value));setLoadEdited(true);}} className="sim-range"/>
               <div className="flex justify-between text-[9px] text-slate-600"><span>5 kW</span><span>80 kW</span></div>
-              <ValueTag kind={dataMode}/>
+              <ValueTag kind={dataMode==='measured' && loadEdited ? 'measured' : 'illustrative'}/>{dataMode==='measured' && <span className="ml-2 text-[9px] text-slate-500">{loadEdited ? 'Operator-entered · unverified' : 'Edit this control to enter a measured value'}</span>}
             </div>
             <div className="sim-control">
               <div className="flex items-center justify-between gap-2"><label htmlFor="efficiency">Conversion efficiency</label><strong>{efficiency}%</strong></div>
