@@ -7,6 +7,7 @@ import { MODULES, type Language, type ModuleId, type VideoTabId } from './data/c
 import { CircuitSchematic } from './components/CircuitSchematic';
 import { VideoWalkthrough } from './components/VideoWalkthrough';
 import { EngineeringEssayCard } from './components/EngineeringEssayCard';
+import { RackSimulationPanel } from './components/RackSimulationPanel';
 
 const LANGUAGES: { id: Language; label: string }[] = [
   { id: 'en', label: 'EN' },
@@ -108,6 +109,8 @@ export default function App() {
           <div className="stat-card"><span className="stat-icon text-emerald-300"><Cable size={16} /></span><span className="stat-label">Optical transport</span><strong>800G <small>OFC</small></strong><span className="stat-note">Illustrative link capacity</span></div>
           <div className="stat-card"><span className="stat-icon text-amber-300"><Globe2 size={16} /></span><span className="stat-label">Edge reach</span><strong>5G <small>+ LEO</small></strong><span className="stat-note">Terrestrial + non-terrestrial</span></div>
         </section>
+
+        <RackSimulationPanel />
 
         <div className="workspace-grid">
           <section className="workspace-main min-w-0">
