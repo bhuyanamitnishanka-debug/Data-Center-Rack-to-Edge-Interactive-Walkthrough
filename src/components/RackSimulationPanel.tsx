@@ -151,7 +151,7 @@ export function RackSimulationPanel() {
             <div className="hidden text-right sm:block"><p className="font-mono text-[9px] text-slate-500">NAMEPLATE POWER</p><p className="text-xs text-slate-200">{selected.watts.toLocaleString()} W</p></div>
             <ValueTag kind="illustrative">MODEL DATA</ValueTag>
           </div>
-          <div className="mt-3 flex flex-wrap gap-3 text-[9px] text-slate-500"><span>42 individual U positions</span><span>•</span><span>19-inch rack envelope</span><span>•</span><span>Equipment layout is illustrative</span></div>
+          <div className="mt-3 flex flex-wrap gap-3 text-[9px] text-slate-500"><span>42 individual U positions</span><span>•</span><span>19-inch rack envelope</span><span>•</span><span>Equipment layout and nameplate watts are illustrative</span></div>
         </div>
 
         <div className="sim-controls-column">
@@ -173,7 +173,7 @@ export function RackSimulationPanel() {
               <div><span>Estimated exhaust</span><strong className={calculations.exhaustC>40?'text-rose-300':'text-cyan-200'}>{calculations.exhaustC.toFixed(1)} <small>°C</small></strong><ValueTag kind="calculated"/></div>
               <div><span>Air temperature rise</span><strong>{calculations.deltaC.toFixed(1)} <small>°C</small></strong><ValueTag kind="calculated"/></div>
             </div>
-            <p className="formula-note">Simplified energy balance: ΔT = Q̇ / (ṁ · Cp), with 96% of IT load treated as heat. Assumes 1.2 kg/m³ air density and uniform airflow; bypass, recirculation and component hotspots are not resolved.</p>
+            <p className="formula-note">Simplified energy balance: ΔT = Q̇ / (ṁ · Cp), with 96% of IT load treated as heat. Assumes 6,500 CFM at 12,000 RPM, 1.2 kg/m³ air density and uniform airflow; bypass, recirculation and component hotspots are not resolved.</p>
           </article>
 
           <article className="sim-card">
@@ -187,6 +187,7 @@ export function RackSimulationPanel() {
             <div className="sim-control">
               <div className="flex items-center justify-between gap-2"><label htmlFor="efficiency">Conversion efficiency</label><strong>{efficiency}%</strong></div>
               <input id="efficiency" type="range" min="88" max="99" step="1" value={efficiency} onChange={(e)=>setEfficiency(Number(e.target.value))} className="sim-range"/>
+              <ValueTag kind="illustrative">ASSUMED EFFICIENCY</ValueTag>
             </div>
             <div className="power-flow">
               <div className="power-node"><Power size={14}/><span>AC input</span><strong>{calculations.inputKw.toFixed(1)} kW</strong></div>
