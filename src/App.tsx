@@ -8,6 +8,7 @@ import { CircuitSchematic } from './components/CircuitSchematic';
 import { VideoWalkthrough } from './components/VideoWalkthrough';
 import { EngineeringEssayCard } from './components/EngineeringEssayCard';
 import { RackSimulationPanel } from './components/RackSimulationPanel';
+import { Rack3DCockpit } from './components/Rack3DCockpit';
 
 const LANGUAGES: { id: Language; label: string }[] = [
   { id: 'en', label: 'EN' },
@@ -110,7 +111,11 @@ export default function App() {
           <div className="stat-card"><span className="stat-icon text-amber-300"><Globe2 size={16} /></span><span className="stat-label">Edge reach</span><strong>5G <small>+ LEO</small></strong><span className="stat-note">Terrestrial + non-terrestrial</span></div>
         </section>
 
-        <RackSimulationPanel />
+        <Rack3DCockpit />
+        <details className="rack3d-legacy">
+          <summary>Open V2.1 rack, thermal, power and network simulation panels</summary>
+          <RackSimulationPanel />
+        </details>
 
         <div className="workspace-grid">
           <section className="workspace-main min-w-0">
